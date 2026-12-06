@@ -1,4 +1,4 @@
-import { Schema } from "effect"
+import { Schema, SchemaGetter } from "effect"
 import type { Ratings } from "@/types"
 
 /**
@@ -68,16 +68,11 @@ const OmdbRawResponse = Schema.Struct({
  * Extracts Rotten Tomatoes, Metacritic, and IMDb scores, handling missing or
  * "N/A" values gracefully.
  */
-export const OmdbResult: Schema.Schema<Ratings, unknown> = Schema.transform(
-  Schema.Unknown,
-  Schema.typeSchema(Schema.Unknown),
-  {
-    strict: false,
-    decode: input => {
-      const parsed = Schema.decodeUnknownSync(OmdbRawResponse)(input)
+export const OmdbResult: Schema.Codec<Ratings, unknown> = OmdbRawResponse.pipe(
+  Schema.decodeTo(Schema.Unknown, {
+    decode: SchemaGetter.transform(parsed => {
       const ratings: Ratings = {}
 
-      // Extract ratings from the Ratings array
       for (const entry of parsed.Ratings ?? []) {
         if (entry.Source === "Rotten Tomatoes") {
           const critics = parsePercent(entry.Value)
@@ -92,15 +87,14 @@ export const OmdbResult: Schema.Schema<Ratings, unknown> = Schema.transform(
         }
       }
 
-      // Extract IMDb score and votes from top-level fields
       const imdbScore = parseDecimal(parsed.imdbRating ?? "N/A")
       const imdbVotes = parseCommaNumber(parsed.imdbVotes ?? "N/A")
       if (imdbScore !== undefined && imdbVotes !== undefined) {
         ratings.imdb = { score: imdbScore, votes: imdbVotes }
       }
 
-      return ratings as unknown
-    },
-    encode: ratings => ratings,
-  },
-) as unknown as Schema.Schema<Ratings, unknown>
+      return ratings
+    }),
+    encode: SchemaGetter.transform(ratings => ratings as unknown as typeof OmdbRawResponse.Type),
+  }),
+) as unknown as Schema.Codec<Ratings, unknown>

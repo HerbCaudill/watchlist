@@ -1,12 +1,36 @@
-import { IconArrowLeft, IconMinus, IconPlus } from "@tabler/icons-react"
+import {
+  IconArrowLeft,
+  IconCheck,
+  IconEye,
+  IconMinus,
+  IconPlus,
+  IconStar,
+  IconStarFilled,
+} from "@tabler/icons-react"
 import { PosterImage } from "@/components/PosterImage"
 import { RatingsBar } from "@/components/RatingsBar"
 import { ScoreBadge } from "@/components/ScoreBadge"
 import { cx } from "@/lib/utils"
+import type { PersonWatchState } from "@/schema/WatchlistItem"
 import type { MediaItem } from "@/types"
 
-/** Full detail view for a movie or TV show, with poster, plot, ratings, trailer, and actions. */
-export function MediaDetail({ item, isOnWatchlist = false, onAction, onClose }: Props) {
+/** Full detail view for a movie or TV show, with poster, plot, ratings, per-person watch state, trailer, and actions. */
+export function MediaDetail({
+  item,
+  isOnWatchlist = false,
+  currentPersonKey,
+  byPerson,
+  onToggleWatched,
+  onRate,
+  onAction,
+  onClose,
+}: Props) {
+  const effectiveByPerson = byPerson ?? item.byPerson ?? {}
+  const myState = currentPersonKey ? effectiveByPerson[currentPersonKey] : undefined
+  const otherPeople = Object.entries(effectiveByPerson).filter(
+    ([person]) => person !== currentPersonKey,
+  )
+
   return (
     <div className="max-w-3xl">
       {/* Top bar: back button + action button */}
@@ -64,6 +88,57 @@ export function MediaDetail({ item, isOnWatchlist = false, onAction, onClose }: 
             <RatingsBar ratings={item.ratings} />
           </div>
 
+          {/* Per-person watched & rating controls when on watchlist */}
+          {isOnWatchlist && (onToggleWatched || onRate) && (
+            <div className="border-border flex flex-wrap items-center gap-3 border-y py-2.5 text-sm">
+              {onToggleWatched && (
+                <button
+                  type="button"
+                  aria-pressed={Boolean(myState?.watched)}
+                  onClick={() => onToggleWatched(!myState?.watched)}
+                  className={cx(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    myState?.watched
+                      ? "border-green-600 bg-green-50 text-green-800"
+                      : "border-border text-muted-foreground hover:bg-muted",
+                  )}
+                >
+                  {myState?.watched ? <IconCheck size={14} /> : <IconEye size={14} />}
+                  {myState?.watched ? "Watched" : "Mark watched"}
+                </button>
+              )}
+
+              {onRate && (
+                <div className="flex items-center gap-0.5" role="group" aria-label="Your rating">
+                  {[1, 2, 3, 4, 5].map(star => {
+                    const filled = (myState?.rating ?? 0) >= star
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        aria-label={`Rate ${star} out of 5`}
+                        onClick={() => onRate(myState?.rating === star ? undefined : star)}
+                        className="p-0.5 text-amber-500 transition-transform hover:scale-110"
+                      >
+                        {filled ? <IconStarFilled size={16} /> : <IconStar size={16} />}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {otherPeople.map(([person, state]) => (
+                <span
+                  key={person}
+                  className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs capitalize"
+                >
+                  {person}: {state.watched ? "watched" : "unwatched"}
+                  {state.rating != null ? ` · ${state.rating}/5` : ""}
+                </span>
+              ))}
+            </div>
+          )}
+
           {/* Overview */}
           {item.overview && <p className="text-muted-foreground text-sm">{item.overview}</p>}
         </div>
@@ -91,6 +166,14 @@ type Props = {
   item: MediaItem
   /** Whether this item is already on the user's watchlist. Controls action button text. */
   isOnWatchlist?: boolean
+  /** Normalized key of the current person (e.g. "herb", "lynne"). */
+  currentPersonKey?: string
+  /** Per-person watched and rating map for this title. */
+  byPerson?: Record<string, PersonWatchState>
+  /** Callback when the current person toggles watched state. */
+  onToggleWatched?: (watched: boolean) => void
+  /** Callback when the current person sets or clears their 1-5 rating. */
+  onRate?: (rating: number | undefined) => void
   /** Callback when the action button is clicked. Button is hidden when not provided. */
   onAction?: (item: MediaItem) => void
   /** Callback when the back button is clicked. Button is hidden when not provided. */

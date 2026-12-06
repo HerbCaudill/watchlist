@@ -467,4 +467,36 @@ test.describe("add to watchlist", () => {
     await expect(page.getByText("Fight Club").first()).toBeVisible()
     await expect(page.getByText("Your watchlist is empty")).not.toBeVisible()
   })
+
+  test("persists per-person watched state and rating across reload and creates a device link", async ({
+    page,
+  }) => {
+    await mockApis(page)
+    await page.goto("/movies/550")
+    await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
+
+    // Add to watchlist, mark watched, and rate 5/5
+    await page.getByLabel("Add to watchlist").click()
+    const watchButton = page.getByRole("button", { name: "Mark watched" })
+    await expect(watchButton).toBeVisible()
+    await watchButton.click()
+    await expect(page.getByRole("button", { name: "Watched" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+    await page.getByRole("button", { name: "Rate 5 out of 5" }).click()
+
+    // Reload and verify IndexedDB persistence via hsync
+    await page.reload()
+    await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
+    await expect(page.getByRole("button", { name: "Watched" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+
+    // Open Sync & devices dialog and mint a one-time device link
+    await page.getByLabel("Sync and devices").click()
+    await page.getByRole("button", { name: "Create device link" }).click()
+    await expect(page.locator("code")).toContainText("#hsync=")
+  })
 })

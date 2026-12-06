@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Cause } from "effect"
 import { Effect } from "@/lib/effect"
 import { loadDiscoverItems } from "@/lib/loadDiscoverItems"
 import type { ApiError, ApiKeys } from "@/lib/apiTypes"
@@ -29,7 +30,8 @@ export function useDiscover(
         setError(null)
       } else {
         setItems([])
-        setError(exit.cause._tag === "Fail" ? exit.cause.error : null)
+        const failReason = exit.cause.reasons.find(Cause.isFailReason)
+        setError(failReason ? failReason.error : null)
       }
 
       setIsLoading(false)

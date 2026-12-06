@@ -1,11 +1,12 @@
+import type { PersonWatchState } from "@/schema/WatchlistItem"
 import type { MediaItem, MediaType } from "@/types"
 
 /**
- * Convert a DXOS WatchlistItem object into a MediaItem for use in UI components.
- * The WatchlistItem lacks `id`, `ratings`, and `trailerKey`, so those are derived or defaulted.
+ * Convert an hsync WatchlistItem record into a MediaItem for UI components.
+ * Ratings and trailerKey are enriched on demand from TMDB/OMDB.
  */
 export function watchlistItemToMediaItem(
-  /** The DXOS WatchlistItem record. */
+  /** The synced WatchlistItem record. */
   item: WatchlistItemLike,
 ): MediaItem {
   return {
@@ -18,6 +19,7 @@ export function watchlistItemToMediaItem(
     overview: item.overview,
     normalizedScore: item.normalizedScore,
     ratings: {},
+    ...(item.byPerson ? { byPerson: item.byPerson } : {}),
   }
 }
 
@@ -30,4 +32,5 @@ type WatchlistItemLike = {
   mediaType: MediaType
   overview?: string
   normalizedScore?: number | null
+  byPerson?: Record<string, PersonWatchState>
 }

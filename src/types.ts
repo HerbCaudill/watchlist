@@ -1,3 +1,5 @@
+import type { PersonWatchState } from "@/schema/WatchlistItem"
+
 /** The kind of media: a movie or a TV show. */
 export type MediaType = "movie" | "tv"
 
@@ -33,4 +35,6 @@ export interface MediaItem {
   normalizedScore?: number | null
   /** YouTube video key for the trailer, if available. */
   trailerKey?: string | null
+  /** Per-person watched and rating state when synced in the family watchlist. */
+  byPerson?: Record<string, PersonWatchState>
 }

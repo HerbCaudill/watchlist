@@ -1,37 +1,95 @@
 import { Schema } from "effect"
-import { Type } from "@dxos/echo"
+
+/** Per-person watched and personal rating state for a watchlist item. */
+export const PersonWatchState = Schema.Struct({
+  /** Whether this person has watched the title. */
+  watched: Schema.Boolean.pipe(
+    Schema.annotate({ description: "Whether this person has watched the title" }),
+  ),
+
+  /** ISO 8601 timestamp when this person marked the title watched. */
+  watchedAt: Schema.optionalKey(
+    Schema.String.pipe(
+      Schema.annotate({ description: "ISO 8601 timestamp when this person watched the title" }),
+    ),
+  ),
+
+  /** Personal rating on a 1-5 scale. */
+  rating: Schema.optionalKey(
+    Schema.Finite.pipe(Schema.annotate({ description: "Personal rating on a 1-5 scale" })),
+  ),
+}).pipe(Schema.annotate({ title: "PersonWatchState", description: "Per-person watch status" }))
+
+export type PersonWatchState = typeof PersonWatchState.Type
 
 /**
- * DXOS Echo schema for a watchlist item. Represents a movie or TV show
- * that the user has added to their watchlist.
+ * Effect Schema for a family watchlist item stored in `@herbcaudill/hsync`.
+ * Exported to JSON Schema in the hsync Registry so agents can query and update it.
  */
 export const WatchlistItem = Schema.Struct({
-  /** The Movie Database ID. */
-  tmdbId: Schema.Number,
+  /** The Movie Database numeric ID. */
+  tmdbId: Schema.Finite.pipe(Schema.annotate({ description: "The Movie Database (TMDB) ID" })),
 
   /** Display title. */
-  title: Schema.String,
+  title: Schema.String.pipe(Schema.annotate({ description: "Display title of the movie or show" })),
 
-  /** Release year. */
-  year: Schema.optional(Schema.Number),
+  /** Release or first-air year. */
+  year: Schema.optionalKey(
+    Schema.Finite.pipe(Schema.annotate({ description: "Release or first-air year" })),
+  ),
 
   /** URL to the poster image. */
-  posterUrl: Schema.optional(Schema.String),
+  posterUrl: Schema.optionalKey(
+    Schema.String.pipe(Schema.annotate({ description: "Full URL to the poster image" })),
+  ),
 
   /** Whether this is a movie or TV show. */
-  mediaType: Schema.Literal("movie", "tv"),
+  mediaType: Schema.Literals(["movie", "tv"]).pipe(
+    Schema.annotate({ description: "Media type: movie or tv" }),
+  ),
 
   /** Plot summary or description. */
-  overview: Schema.optional(Schema.String),
+  overview: Schema.optionalKey(
+    Schema.String.pipe(Schema.annotate({ description: "Plot summary or description" })),
+  ),
 
-  /** Weighted average of available scores on a 0-100 scale, or null if no scores are available. */
-  normalizedScore: Schema.optional(Schema.NullOr(Schema.Number)),
+  /** Weighted average of critic and audience scores on a 0-100 scale, or null if unavailable. */
+  normalizedScore: Schema.optionalKey(
+    Schema.NullOr(Schema.Finite).pipe(
+      Schema.annotate({
+        description: "Weighted average score on a 0-100 scale, or null if unavailable",
+      }),
+    ),
+  ),
 
-  /** ISO date string indicating when the item was added to the watchlist. */
-  addedAt: Schema.String,
+  /** ISO 8601 timestamp indicating when the item was added to the watchlist. */
+  addedAt: Schema.String.pipe(
+    Schema.annotate({ description: "ISO 8601 timestamp when added to the watchlist" }),
+  ),
+
+  /** Per-person watched and rating state keyed by normalized person name or personal group ID. */
+  byPerson: Schema.optionalKey(
+    Schema.Record(Schema.String, PersonWatchState).pipe(
+      Schema.annotate({
+        description: "Per-person watched and rating state keyed by person (e.g. herb, lynne)",
+      }),
+    ),
+  ),
 }).pipe(
-  Type.Obj({
-    typename: "watchlist/type/WatchlistItem",
-    version: "0.1.0",
+  Schema.annotate({
+    title: "WatchlistItem",
+    description: "A movie or TV show on the shared family watchlist",
   }),
 )
+
+export type WatchlistItem = typeof WatchlistItem.Type
+
+/** Build a stable collection record ID for a watchlist item. */
+export function watchlistRecordId(
+  /** Media type ("movie" or "tv"). */
+  mediaType: "movie" | "tv",
+  /** TMDB numeric ID. */
+  tmdbId: number,
+): string {
+  return `${mediaType}-${tmdbId}`
+}

@@ -5,6 +5,7 @@ import { MediaToggle } from "@/components/MediaToggle"
 /** Overall app layout shell. Renders the search area with media toggle, tab bar, and a content area for children. */
 export function AppShell({
   searchSlot,
+  actionSlot,
   activeTab,
   onTabChange,
   mediaType,
@@ -17,6 +18,7 @@ export function AppShell({
       <div className="relative flex items-center gap-2 py-3">
         <div className="min-w-0 flex-1">{searchSlot}</div>
         <MediaToggle value={mediaType} onChange={onMediaTypeChange} />
+        {actionSlot}
       </div>
       <div className="flex flex-1 flex-col rounded-t-xl bg-white">
         {showTabs && activeTab && onTabChange && (
@@ -34,6 +36,8 @@ export function AppShell({
 type Props = {
   /** The search UI rendered at the top of the shell. */
   searchSlot: React.ReactNode
+  /** Optional trailing header action (such as sync/devices button). */
+  actionSlot?: React.ReactNode
   /** The currently active tab. Optional when showTabs is false. */
   activeTab?: Tab
   /** Called when the user switches tabs. Optional when showTabs is false. */

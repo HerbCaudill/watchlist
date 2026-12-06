@@ -87,10 +87,16 @@ export function DetailPage() {
     )
   }
 
+  const syncedItem = watchlist.getItem(item.tmdbId)
+
   return (
     <MediaDetail
       item={item}
       isOnWatchlist={watchlist.isOnWatchlist(item.tmdbId)}
+      currentPersonKey={watchlist.currentPersonKey}
+      byPerson={syncedItem?.byPerson}
+      onToggleWatched={watched => watchlist.setWatched(item.tmdbId, watched)}
+      onRate={rating => watchlist.setRating(item.tmdbId, rating)}
       onAction={handleToggleWatchlist}
       onClose={handleClose}
     />

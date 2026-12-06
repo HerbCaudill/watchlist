@@ -1,7 +1,7 @@
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
-  cbor-extract: false
+  cbor-extract: true
   classic-level: false
   esbuild: true
   fs-ext: false
@@ -11,7 +11,7 @@ allowBuilds:
   sharp: false
   sodium-native: false
 overrides:
-  effect@<3.20.0: ^3.20.0
+  "@automerge/subduction": 0.28.0
   jsonpath-plus@<10.3.0: ^10.3.0
   protobufjs@<=7.6.0: ^7.6.1
   serialize-javascript@<=7.0.2: ^7.0.3

@@ -1,18 +1,21 @@
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { IconDevices } from "@tabler/icons-react"
 import { Outlet, useLocation, useNavigate, useParams } from "react-router"
 import { AppShell } from "@/components/AppShell"
 import { SearchCombobox } from "@/components/SearchCombobox"
+import { SyncDialog } from "@/components/SyncDialog"
 import { useDebounce } from "@/hooks/useDebounce"
 import { useSearch } from "@/hooks/useSearch"
 import { useWatchlist } from "@/hooks/useWatchlist"
 import { watchlistItemToMediaItem } from "@/lib/watchlistItemToMediaItem"
 import type { MediaType, Tab } from "@/types"
 
-/** Route layout component. Renders the shared chrome (search, toggle, tabs) and an Outlet for child routes. */
+/** Route layout component. Renders the shared chrome (search, toggle, sync dialog, tabs) and an Outlet for child routes. */
 export function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
   const { mediaType: mediaTypeParam } = useParams<{ mediaType: string }>()
+  const [syncOpen, setSyncOpen] = useState(false)
 
   /** Derive mediaType from URL param (URL uses "movies", internal type uses "movie"). */
   const mediaType: MediaType = mediaTypeParam === "tv" ? "tv" : "movie"
@@ -38,7 +41,7 @@ export function Layout() {
     }
   }, [debouncedQuery])
 
-  /** Convert DXOS WatchlistItems to MediaItems for the UI. */
+  /** Convert synced hsync WatchlistItems to MediaItems for the UI. */
   const watchlistMediaItems = useMemo(
     () => watchlist.items.map(watchlistItemToMediaItem),
     [watchlist.items],
@@ -69,34 +72,47 @@ export function Layout() {
   }
 
   return (
-    <AppShell
-      searchSlot={
-        <SearchCombobox
-          query={query}
-          onQueryChange={setQuery}
-          results={mediaType === "movie" ? movieResults : tvResults}
-          isLoading={isLoading}
-          watchlistIds={watchlistIds}
-          onSelect={item => {
-            const urlMediaType = item.mediaType === "movie" ? "movies" : "tv"
-            navigate(`/${urlMediaType}/${item.tmdbId}`, { state: { item } })
-          }}
-          onAdd={item => watchlist.add(item)}
-          onClear={handleSearchClear}
-        />
-      }
-      activeTab={activeTab}
-      onTabChange={handleTabChange}
-      showTabs={!isDetailView}
-      mediaType={mediaType}
-      onMediaTypeChange={handleMediaTypeChange}
-    >
-      <Outlet
-        context={
-          { watchlist, watchlistMediaItems, watchlistIds, mediaType } satisfies LayoutContext
+    <>
+      <AppShell
+        searchSlot={
+          <SearchCombobox
+            query={query}
+            onQueryChange={setQuery}
+            results={mediaType === "movie" ? movieResults : tvResults}
+            isLoading={isLoading}
+            watchlistIds={watchlistIds}
+            onSelect={item => {
+              const urlMediaType = item.mediaType === "movie" ? "movies" : "tv"
+              navigate(`/${urlMediaType}/${item.tmdbId}`, { state: { item } })
+            }}
+            onAdd={item => watchlist.add(item)}
+            onClear={handleSearchClear}
+          />
         }
-      />
-    </AppShell>
+        actionSlot={
+          <button
+            type="button"
+            aria-label="Sync and devices"
+            onClick={() => setSyncOpen(true)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <IconDevices size={18} />
+          </button>
+        }
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        showTabs={!isDetailView}
+        mediaType={mediaType}
+        onMediaTypeChange={handleMediaTypeChange}
+      >
+        <Outlet
+          context={
+            { watchlist, watchlistMediaItems, watchlistIds, mediaType } satisfies LayoutContext
+          }
+        />
+      </AppShell>
+      <SyncDialog open={syncOpen} onOpenChange={setSyncOpen} />
+    </>
   )
 }
 

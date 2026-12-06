@@ -5,7 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What is this?
 
 Watchlist is a local-first app for tracking movies and TV shows. It uses TMDB and OMDB APIs for
-search and enrichment, DXOS for local-first persistence, and Effect Schema for API data decoding.
+search and enrichment, `@herbcaudill/hsync` (automerge-repo v3, Keyhive, and Subduction) for
+encrypted family sync and persistence, and Effect Schema for API data decoding and registry export.
 The implementation plan is in `plans/001.initial.md`.
 
 ## Commands
@@ -39,8 +40,8 @@ Run a single Playwright test: `pnpm test:pw e2e/foo.spec.ts`
 - **Storybook 8** for component development and visual testing
 - **Vitest** (jsdom) for unit tests, **Playwright** for E2E
 - **React Router v7** for URL-based routing
-- **Effect Schema** for API response decoding
-- **DXOS 0.8.3** for local-first persistence (ClientProvider wraps RouterProvider in `main.tsx`)
+- **Effect Schema v4** for API response decoding and hsync Registry JSON Schema export
+- **`@herbcaudill/hsync`** for end-to-end encrypted family sync (`HsyncProvider` wraps `RouterProvider` in `main.tsx`)
 
 ## Path alias
 
@@ -53,7 +54,7 @@ The app follows a phased implementation plan:
 1. **Presentational components** — Storybook-driven, each in `src/components/`
 2. **Data layer** — Effect-returning API functions in `src/lib/` with typed `ApiError` failures, retry for transient network/5xx errors, and Effect Schema decoders in `src/schema/`
 3. **API services** — Promise compatibility wrappers for TMDB search/detail/discover, OMDB enrichment, and trailer lookup in `src/lib/`
-4. **DXOS integration** — Echo schema, client provider, watchlist persistence
+4. **hsync integration** — `WatchlistItem` Effect Schema (`audience: "family"` with per-person watched/rating state), `HsyncProvider`, `SyncDialog`, and one-time DXOS import (`scripts/importDxosWatchlist.ts`)
 5. **Wire together** — Hooks (`useSearch`, `useWatchlist`) connecting data to UI
 
 Key types are in `src/types.ts`. Fixtures for stories/tests go in `src/lib/fixtures.ts`.
@@ -80,6 +81,8 @@ API keys are loaded via Vite's `import.meta.env`:
 
 - `VITE_TMDB_API_KEY` — The Movie Database API key
 - `VITE_OMDB_API_KEY` — Open Movie Database API key
+- `VITE_HSYNC_SERVER_URL` — Optional Subduction sync server WebSocket URL (e.g. `ws://127.0.0.1:8080` or `wss://sync.herbcaudill.com`)
+- `VITE_HSYNC_SERVER_KEY` — Optional 32-byte verifying key of the Subduction sync server
 
 ## Known issues
 

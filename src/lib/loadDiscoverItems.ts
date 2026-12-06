@@ -41,7 +41,7 @@ function enrichCandidate(
   keys?: ApiKeys,
 ): (item: MediaItem) => Effect.Effect<MediaItem | null, never> {
   return item =>
-    Effect.catchAll(
+    Effect.catch(
       getCachedEnrichedMediaItem(item, {
         tmdbApiKey: keys?.tmdbApiKey,
         omdbApiKey: keys?.omdbApiKey,
