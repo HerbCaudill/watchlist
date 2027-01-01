@@ -32,7 +32,7 @@ describe("fetchOmdbData", () => {
       json: () => Promise.resolve(omdbResponse),
     } as Response)
 
-    const result = await fetchOmdbData("Inception", "test-key")
+    const result = await fetchOmdbData("tt1375666", "test-key")
 
     expect(result).toEqual({
       rottenTomatoes: { critics: 93 },
@@ -52,7 +52,7 @@ describe("fetchOmdbData", () => {
       json: () => Promise.resolve(omdbResponse),
     } as Response)
 
-    const result = await fetchOmdbData("Some Movie", "test-key")
+    const result = await fetchOmdbData("tt1375666", "test-key")
 
     expect(result).toEqual({
       rottenTomatoes: { critics: 79 },
@@ -62,7 +62,7 @@ describe("fetchOmdbData", () => {
   it("returns empty Ratings when the API returns an error", async () => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error("Network error"))
 
-    const result = await fetchOmdbData("Nonexistent", "test-key")
+    const result = await fetchOmdbData("tt1375666", "test-key")
 
     expect(result).toEqual({})
   })
@@ -73,22 +73,20 @@ describe("fetchOmdbData", () => {
       json: () => Promise.reject(new Error("Invalid JSON")),
     } as Response)
 
-    const result = await fetchOmdbData("Bad Response", "test-key")
+    const result = await fetchOmdbData("tt1375666", "test-key")
 
     expect(result).toEqual({})
   })
 
-  it("constructs the correct URL with encoded title", async () => {
+  it("constructs the correct URL", async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve({}),
     } as Response)
 
-    await fetchOmdbData("The Dark Knight", "my-api-key")
+    await fetchOmdbData("tt1375666", "my-api-key")
 
-    expect(fetch).toHaveBeenCalledWith(
-      "https://www.omdbapi.com/?apikey=my-api-key&t=The%20Dark%20Knight",
-    )
+    expect(fetch).toHaveBeenCalledWith("https://www.omdbapi.com/?apikey=my-api-key&i=tt1375666")
   })
 
   it("returns empty Ratings when the response has no ratings fields", async () => {
@@ -97,21 +95,8 @@ describe("fetchOmdbData", () => {
       json: () => Promise.resolve({ Title: "Something", Year: "2020" }),
     } as Response)
 
-    const result = await fetchOmdbData("Something", "test-key")
+    const result = await fetchOmdbData("tt1375666", "test-key")
 
     expect(result).toEqual({})
-  })
-
-  it("handles special characters in the title", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({}),
-    } as Response)
-
-    await fetchOmdbData("Amélie & Friends: Part 2", "test-key")
-
-    expect(fetch).toHaveBeenCalledWith(
-      "https://www.omdbapi.com/?apikey=test-key&t=Am%C3%A9lie%20%26%20Friends%3A%20Part%202",
-    )
   })
 })

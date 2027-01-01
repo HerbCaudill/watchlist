@@ -1,5 +1,3 @@
-import type { MediaType } from "@/types"
-
 /** A failure caused by missing API configuration. */
 export type ConfigError = {
   _tag: "ConfigError"
@@ -52,14 +50,6 @@ export type CacheEnvelope<T> = {
   savedAt: string
   expiresAt: string
   value: T
-}
-
-/** Shared OMDB lookup input. */
-export type OmdbLookup = {
-  title: string
-  mediaType?: MediaType
-  year?: number
-  apiKey?: string
 }
 
 /** Discover query options. */

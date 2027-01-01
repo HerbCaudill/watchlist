@@ -59,25 +59,16 @@ describe("Effect data layer", () => {
     )
   })
 
-  it("constructs OMDB lookup parameters from title, media type, and year", async () => {
+  it("looks up OMDB ratings by IMDb ID", async () => {
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       status: 200,
       json: () => Promise.resolve({ Ratings: [], imdbRating: "N/A", imdbVotes: "N/A" }),
     } as Response)
 
-    await Effect.runPromise(
-      fetchOmdbDataEffect({
-        title: "Breaking Bad",
-        mediaType: "tv",
-        year: 2008,
-        apiKey: "omdb-key",
-      }),
-    )
+    await Effect.runPromise(fetchOmdbDataEffect("tt0903747", "omdb-key"))
 
-    expect(fetch).toHaveBeenCalledWith(
-      "https://www.omdbapi.com/?apikey=omdb-key&t=Breaking%20Bad&type=series&y=2008",
-    )
+    expect(fetch).toHaveBeenCalledWith("https://www.omdbapi.com/?apikey=omdb-key&i=tt0903747")
   })
 
   it("classifies transient failures as retryable and config/schema failures as non-retryable", () => {
@@ -124,25 +115,19 @@ describe("Effect data layer", () => {
   })
 
   it("returns cached enriched media items and refreshes cache after enrichment", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () =>
-          Promise.resolve({
+    vi.mocked(fetch).mockImplementation(async input => {
+      const url = String(input)
+      const body = url.includes("omdbapi.com")
+        ? {
             Ratings: [{ Source: "Metacritic", Value: "66/100" }],
             imdbRating: "8.8",
             imdbVotes: "2,295,769",
-          }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () =>
-          Promise.resolve({
-            results: [{ key: "abc123", site: "YouTube", type: "Trailer", official: true }],
-          }),
-      } as Response)
+          }
+        : url.includes("/external_ids")
+          ? { imdb_id: "tt0137523" }
+          : { results: [{ key: "abc123", site: "YouTube", type: "Trailer", official: true }] }
+      return { ok: true, status: 200, json: async () => body } as Response
+    })
 
     const enriched = await Effect.runPromise(
       getCachedEnrichedMediaItem(bareMovie, { omdbApiKey: "omdb-key", tmdbApiKey: "tmdb-key" }),
@@ -157,6 +142,6 @@ describe("Effect data layer", () => {
       trailerKey: "abc123",
     })
     expect(cached).toEqual(enriched)
-    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 })

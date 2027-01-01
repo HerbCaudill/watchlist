@@ -1,6 +1,6 @@
 import { Effect } from "@/lib/effect"
 import { calculateNormalizedScore } from "@/lib/calculateNormalizedScore"
-import { fetchOmdbDataEffect } from "@/lib/fetchOmdbDataEffect"
+import { fetchRatingsEffect } from "@/lib/fetchRatingsEffect"
 import { fetchTmdbTrailerEffect } from "@/lib/fetchTmdbTrailerEffect"
 import type { ApiKeys } from "@/lib/apiTypes"
 import type { MediaItem } from "@/types"
@@ -15,12 +15,7 @@ export function enrichMediaItemEffect(
   return Effect.gen(function* () {
     const { ratings, trailerKey } = yield* Effect.all(
       {
-        ratings: fetchOmdbDataEffect({
-          title: item.title,
-          mediaType: item.mediaType,
-          year: item.year,
-          apiKey: keys.omdbApiKey,
-        }),
+        ratings: fetchRatingsEffect(item, keys),
         trailerKey: fetchTmdbTrailerEffect(item.tmdbId, item.mediaType, keys.tmdbApiKey),
       },
       { concurrency: "unbounded" },

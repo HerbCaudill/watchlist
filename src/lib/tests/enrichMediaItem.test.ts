@@ -26,107 +26,104 @@ describe("enrichMediaItem", () => {
     vi.restoreAllMocks()
   })
 
-  it("returns a fully enriched item when all fetches succeed", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () =>
-          Promise.resolve({
-            Ratings: [
-              { Source: "Rotten Tomatoes", Value: "79%" },
-              { Source: "Metacritic", Value: "66/100" },
-            ],
-            imdbRating: "8.8",
-            imdbVotes: "2,200,000",
-          }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () =>
-          Promise.resolve({
-            results: [{ key: "dQw4w9WgXcQ", site: "YouTube", type: "Trailer", official: true }],
-          }),
-      } as Response)
+  it("adds ratings, a score, and a trailer", async () => {
+    mockApis({
+      externalIds: { imdb_id: "tt0137523" },
+      omdb: {
+        Ratings: [
+          { Source: "Rotten Tomatoes", Value: "79%" },
+          { Source: "Metacritic", Value: "66/100" },
+        ],
+        imdbRating: "8.8",
+        imdbVotes: "2,200,000",
+      },
+      videos: [{ key: "dQw4w9WgXcQ", site: "YouTube", type: "Trailer", official: true }],
+    })
 
-    const result = await enrichMediaItem(bareItem)
-
-    expect(fetch).toHaveBeenNthCalledWith(
-      1,
-      "https://www.omdbapi.com/?apikey=test-omdb-key&t=Fight%20Club&type=movie&y=1999",
-    )
-    expect(fetch).toHaveBeenNthCalledWith(
-      2,
-      "https://api.themoviedb.org/3/movie/550/videos?api_key=test-tmdb-key",
-    )
-    expect(result).toEqual({
+    expect(await enrichMediaItem(bareItem)).toEqual({
       ...bareItem,
       ratings: {
         rottenTomatoes: { critics: 79 },
         metacritic: 66,
         imdb: { score: 8.8, votes: 2200000 },
       },
-      normalizedScore: expect.any(Number),
+      normalizedScore: 78,
       trailerKey: "dQw4w9WgXcQ",
     })
+    expect(requestedUrls()).toContain("https://www.omdbapi.com/?apikey=test-omdb-key&i=tt0137523")
   })
 
   it("does not mutate the original item", async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ Ratings: [], imdbRating: "N/A", imdbVotes: "N/A" }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ results: [] }),
-      } as Response)
-
+    mockApis({ externalIds: { imdb_id: "tt0137523" } })
     const original = { ...bareItem }
+
     await enrichMediaItem(bareItem)
 
     expect(bareItem).toEqual(original)
   })
 
-  it("works correctly for a TV show", async () => {
-    const tvItem: MediaItem = {
+  it("looks up a TV show by its own IMDb ID", async () => {
+    mockApis({
+      externalIds: { imdb_id: "tt0903747" },
+      omdb: { Ratings: [], imdbRating: "9.5", imdbVotes: "2,000,000" },
+      videos: [{ key: "xyz789", site: "YouTube", type: "Trailer", official: false }],
+    })
+
+    const result = await enrichMediaItem({
       ...bareItem,
       id: "tv-1396",
       tmdbId: 1396,
       title: "Breaking Bad",
       year: 2008,
       mediaType: "tv",
-    }
-    vi.mocked(fetch)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ Ratings: [], imdbRating: "9.5", imdbVotes: "2,000,000" }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: () =>
-          Promise.resolve({
-            results: [{ key: "xyz789", site: "YouTube", type: "Trailer", official: false }],
-          }),
-      } as Response)
+    })
 
-    const result = await enrichMediaItem(tvItem)
-
-    expect(fetch).toHaveBeenNthCalledWith(
-      1,
-      "https://www.omdbapi.com/?apikey=test-omdb-key&t=Breaking%20Bad&type=series&y=2008",
+    expect(requestedUrls()).toContain(
+      "https://api.themoviedb.org/3/tv/1396/external_ids?api_key=test-tmdb-key",
     )
-    expect(fetch).toHaveBeenNthCalledWith(
-      2,
-      "https://api.themoviedb.org/3/tv/1396/videos?api_key=test-tmdb-key",
-    )
-    expect(result.mediaType).toBe("tv")
+    expect(requestedUrls()).toContain("https://www.omdbapi.com/?apikey=test-omdb-key&i=tt0903747")
     expect(result.ratings).toEqual({ imdb: { score: 9.5, votes: 2000000 } })
     expect(result.trailerKey).toBe("xyz789")
   })
+
+  it("leaves a title without an IMDb ID unrated instead of guessing by name", async () => {
+    mockApis({
+      externalIds: { imdb_id: null },
+      omdb: { Ratings: [], imdbRating: "3.7", imdbVotes: "12" },
+    })
+
+    const result = await enrichMediaItem(bareItem)
+
+    expect(result.ratings).toEqual({})
+    expect(result.normalizedScore).toBeNull()
+  })
 })
+
+/** Answer TMDB and OMDB requests by URL. */
+function mockApis({
+  externalIds,
+  omdb = { Ratings: [], imdbRating: "N/A", imdbVotes: "N/A" },
+  videos = [],
+}: {
+  /** Body of TMDB's external IDs response. */
+  externalIds: unknown
+  /** Body of OMDB's response. */
+  omdb?: unknown
+  /** Videos in TMDB's response. */
+  videos?: unknown[]
+}) {
+  vi.mocked(fetch).mockImplementation(async input => {
+    const url = String(input)
+    const body = url.includes("omdbapi.com")
+      ? omdb
+      : url.includes("/external_ids")
+        ? externalIds
+        : { results: videos }
+    return { ok: true, status: 200, json: async () => body } as Response
+  })
+}
+
+/** Every URL fetched so far. */
+function requestedUrls() {
+  return vi.mocked(fetch).mock.calls.map(([input]) => String(input))
+}
