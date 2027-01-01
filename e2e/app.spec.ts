@@ -197,6 +197,9 @@ async function mockApis(page: Page) {
   })
 }
 
+// A test's own routes take precedence over these.
+test.beforeEach(({ page }) => mockApis(page))
+
 test.describe("initial state", () => {
   test("shows the Watchlist tab with empty watchlist message", async ({ page }) => {
     await page.goto("/")
@@ -227,7 +230,6 @@ test.describe("initial state", () => {
 
 test.describe("tab switching", () => {
   test("switches to Discover tab and shows discovered movies", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/")
     await expect(page.getByText("Your watchlist is empty")).toBeVisible({ timeout: 30000 })
 
@@ -237,7 +239,6 @@ test.describe("tab switching", () => {
   })
 
   test("switches back to Watchlist tab from Discover", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/")
     await expect(page.getByText("Your watchlist is empty")).toBeVisible({ timeout: 30000 })
 
@@ -326,7 +327,6 @@ test.describe("media toggle", () => {
 
 test.describe("search flow", () => {
   test("searching for movies shows results", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     await expect(page.getByText("Fight Club")).toBeVisible({ timeout: 30000 })
 
@@ -340,7 +340,6 @@ test.describe("search flow", () => {
   })
 
   test("searching for TV shows shows results", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/tv/discover")
     await expect(page.getByText("Breaking Bad")).toBeVisible({ timeout: 30000 })
 
@@ -351,7 +350,6 @@ test.describe("search flow", () => {
   })
 
   test("clearing the search returns to the discover grid", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     await expect(page.getByText("Fight Club")).toBeVisible({ timeout: 30000 })
 
@@ -394,7 +392,6 @@ test.describe("search flow", () => {
 
 test.describe("rejecting titles", () => {
   test("keeps a rejected title off Discover until it's wanted again", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
     const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
@@ -422,7 +419,6 @@ test.describe("rejecting titles", () => {
 
 test.describe("Discover filters", () => {
   test("filters by genre, and keeps the filter when coming back from a title", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
     const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
@@ -442,7 +438,6 @@ test.describe("Discover filters", () => {
 
 test.describe("streaming services", () => {
   test("shows where a title is streaming on its card and its page", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
     await expect(fightClub.getByRole("img", { name: "Netflix" })).toBeVisible({ timeout: 30000 })
@@ -454,7 +449,6 @@ test.describe("streaming services", () => {
 
 test.describe("routing", () => {
   test("clicking a Discover card opens the detail route", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     await expect(page.getByText("Fight Club")).toBeVisible({ timeout: 30000 })
 
@@ -504,7 +498,6 @@ test.describe("routing", () => {
     await page.goto("/movies/watchlist")
     await expect(page.getByText("Your watchlist is empty")).toBeVisible({ timeout: 30000 })
 
-    await mockApis(page)
     await page.getByRole("tab", { name: "Discover" }).click()
     await expect(page.getByText("Fight Club")).toBeVisible()
 
@@ -516,7 +509,6 @@ test.describe("routing", () => {
 
 test.describe("detail view", () => {
   test("hides the tab bar when viewing a detail page", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/550")
     await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
 
@@ -525,7 +517,6 @@ test.describe("detail view", () => {
   })
 
   test("shows a back button instead of a close button on the detail page", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/550")
     await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
 
@@ -534,7 +525,6 @@ test.describe("detail view", () => {
   })
 
   test("back button navigates away from the detail page and restores tabs", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/550")
     await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
 
@@ -550,7 +540,6 @@ test.describe("add to watchlist", () => {
   test("add a search result to the watchlist, then see it on the Watchlist tab", async ({
     page,
   }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     await expect(page.getByText("Fight Club")).toBeVisible({ timeout: 30000 })
 
@@ -580,7 +569,6 @@ test.describe("add to watchlist", () => {
   })
 
   test("adding a Discover title to the watchlist moves it there", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
     await expect(fightClub).toBeVisible({ timeout: 30000 })
@@ -594,7 +582,6 @@ test.describe("add to watchlist", () => {
   })
 
   test("marking a Discover title watched hides it for good, unless undone", async ({ page }) => {
-    await mockApis(page)
     await page.goto("/movies/discover")
     const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
     const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
@@ -623,7 +610,6 @@ test.describe("add to watchlist", () => {
   test("persists per-person watched state and rating across reload and creates a device link", async ({
     page,
   }) => {
-    await mockApis(page)
     await page.goto("/movies/550")
     await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
 

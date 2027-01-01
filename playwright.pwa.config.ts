@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
+import { blockNetwork } from "./e2e/blockNetwork"
 import { createHash } from "node:crypto"
 
 // Each checkout previews on its own port, so other apps and worktrees never answer in its place.
@@ -12,7 +13,7 @@ export default defineConfig({
   // Each test caches the whole app offline, more than once.
   timeout: 120_000,
   workers: 1,
-  use: { baseURL, trace: "on-first-retry" },
+  use: { baseURL, trace: "on-first-retry", launchOptions: blockNetwork },
   projects: [{ name: "production-chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: `pnpm build && pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,

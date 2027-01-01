@@ -31,6 +31,8 @@ Run a single Vitest test: `pnpm test run src/lib/tests/foo.test.ts`
 
 Run a single Playwright test: `pnpm test:pw e2e/foo.spec.ts`
 
+Tests never use the network. `e2e/blockNetwork.ts` cuts the browser off from everything but this machine, and `src/vitest-setup.ts` makes an unstubbed `fetch` fail. Every test in `e2e/app.spec.ts` gets fake TMDB and OMDB responses. The live sync tests can also reach the server in the `VITE_HSYNC_SERVER_URL` environment variable. OMDB's 1,000 requests a day are shared with the real app, so answer its requests yourself in one-off browser scripts too, such as those that take screenshots.
+
 ## Tech stack
 
 - **React 19** + **TypeScript** (strict mode) + **Vite 7**

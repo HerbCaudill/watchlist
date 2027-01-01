@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
+import { blockNetwork } from "./e2e/blockNetwork"
 
 export default defineConfig({
   testDir: "./e2e",
@@ -13,6 +14,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:5179",
     trace: "on-first-retry",
+    launchOptions: blockNetwork,
   },
   projects: [
     {
