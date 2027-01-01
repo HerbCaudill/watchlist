@@ -13,7 +13,7 @@ export function FilteredGrid({ tab, mediaType, filterSlot, items, ...gridProps }
   const { filters, setFilters } = useTitleFilters(tab, mediaType)
   const { info, isLoading: isInfoLoading } = useTitleInfo(items)
 
-  const isFiltered = filters.genres.length > 0 || filters.services.length > 0
+  const isFiltered = filters.hiddenGenres.length > 0 || filters.services.length > 0
   const needsInfo = isFiltered || filters.sort === "popular" || filters.sort === "newest"
   const matches = filterTitles(items, filters, info)
   // Until everything needed is known, titles would be missing or jump around.
@@ -43,7 +43,7 @@ export function FilteredGrid({ tab, mediaType, filterSlot, items, ...gridProps }
           <p>Nothing matches these filters</p>
           <button
             type="button"
-            onClick={() => handleChange({ genres: [], services: [] })}
+            onClick={() => handleChange({ hiddenGenres: [], services: [] })}
             className="text-foreground border-border hover:bg-muted h-8 rounded-md border px-3 font-medium transition-colors"
           >
             Clear filters

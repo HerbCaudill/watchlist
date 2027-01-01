@@ -13,14 +13,18 @@ export function useTitleFilters(
   const [saved, setSaved] = useState(() => load(tab))
 
   const filters: TitleFilters = {
-    genres: saved.genres[mediaType],
+    hiddenGenres: saved.hiddenGenres[mediaType],
     services: saved.services,
     sort: saved.sort,
   }
 
   const setFilters = (/** The filters to change. */ changes: Partial<TitleFilters>) => {
-    const { genres, services, sort } = { ...filters, ...changes }
-    const next: Saved = { genres: { ...saved.genres, [mediaType]: genres }, services, sort }
+    const { hiddenGenres, services, sort } = { ...filters, ...changes }
+    const next: Saved = {
+      hiddenGenres: { ...saved.hiddenGenres, [mediaType]: hiddenGenres },
+      services,
+      sort,
+    }
     setSaved(next)
     try {
       localStorage.setItem(storageKey(tab), JSON.stringify(next))
@@ -44,7 +48,7 @@ function load(
     const isOurs = (id: number) => MY_STREAMING_SERVICES.some(service => service.id === id)
     return { ...saved, services: saved.services.filter(isOurs) }
   } catch {
-    return { genres: { movie: [], tv: [] }, services: [], sort: DEFAULT_SORT[tab] }
+    return { hiddenGenres: { movie: [], tv: [] }, services: [], sort: DEFAULT_SORT[tab] }
   }
 }
 
@@ -61,7 +65,7 @@ const DEFAULT_SORT: Record<Tab, SortOrder> = { discover: "score", watchlist: "ad
 
 /** Schema for saved filters. */
 const Saved = Schema.Struct({
-  genres: Schema.Struct({
+  hiddenGenres: Schema.Struct({
     movie: Schema.Array(Schema.Finite).pipe(Schema.mutable),
     tv: Schema.Array(Schema.Finite).pipe(Schema.mutable),
   }),

@@ -1,6 +1,6 @@
 import type { InfoByTitle, MediaItem, SortOrder, TitleFilters } from "@/types"
 
-/** Filter and sort a list of titles. A title whose info isn't known doesn't match any genre or service. */
+/** Filter and sort a list of titles. A title whose info isn't known only shows when nothing is filtered. */
 export function filterTitles(
   /** The titles, in the order they were added. */
   items: MediaItem[],
@@ -9,21 +9,25 @@ export function filterTitles(
   /** What's known about each title. */
   info: InfoByTitle,
 ): MediaItem[] {
+  const { hiddenGenres, services } = filters
+  const isFiltered = hiddenGenres.length > 0 || services.length > 0
   const matches = items.filter(({ id }) => {
-    const { genres = [], services = [] } = info.get(id) ?? {}
-    return hasAny(genres, filters.genres) && hasAny(services, filters.services)
+    if (!isFiltered) return true
+    const title = info.get(id)
+    if (!title || hasAny(title.genres, hiddenGenres)) return false
+    return services.length === 0 || hasAny(title.services, services)
   })
   return filters.sort === "added" ? matches : matches.sort(comparers[filters.sort](info))
 }
 
-/** Whether a title has any of the things chosen. Choosing nothing matches everything. */
+/** Whether a title has any of the things in a list. */
 function hasAny(
   /** What the title has. */
   things: { id: number }[],
-  /** IDs of the things chosen. */
-  chosen: number[],
+  /** IDs of the things to look for. */
+  ids: number[],
 ) {
-  return chosen.length === 0 || things.some(({ id }) => chosen.includes(id))
+  return things.some(({ id }) => ids.includes(id))
 }
 
 /** Ways to compare two titles, for every sort order that isn't the list's own. Unknown values go last. */

@@ -5,16 +5,24 @@ import { filterTriggerClasses } from "@/lib/filterTriggerClasses"
 import { cx } from "@/lib/utils"
 
 /** Button that opens a list of checkboxes, and says what's checked. */
-export function CheckboxFilter({ label, options, checked, allLabel, onChange }: Props) {
+export function CheckboxFilter({
+  label,
+  options,
+  checked,
+  allLabel,
+  isAllByDefault = false,
+  onChange,
+}: Props) {
   const isAllChecked = options.length > 0 && options.every(({ id }) => checked.includes(id))
-  const summary = summarize({ label, options, checked, allLabel, isAllChecked })
+  const isActive = isAllByDefault ? options.length > 0 && !isAllChecked : checked.length > 0
+  const summary = isActive ? summarize({ label, options, checked, allLabel, isAllChecked }) : label
 
   return (
     <Popover>
       <PopoverTrigger
         disabled={options.length === 0 && checked.length === 0}
-        aria-label={checked.length > 0 ? `${label}: ${summary}` : label}
-        className={filterTriggerClasses(checked.length > 0)}
+        aria-label={isActive ? `${label}: ${summary}` : label}
+        className={filterTriggerClasses(isActive)}
       >
         <span className="truncate">{summary}</span>
         <IconChevronDown size={14} className="shrink-0 opacity-60" />
@@ -45,7 +53,7 @@ export function CheckboxFilter({ label, options, checked, allLabel, onChange }: 
             />
           ))}
         </div>
-        {checked.length > 0 && (
+        {isActive && !isAllByDefault && (
           <div className="border-t p-1">
             <button
               type="button"
@@ -105,9 +113,9 @@ function summarize({
   /** Whether every option is checked. */
   isAllChecked: boolean
 }) {
-  if (checked.length === 0) return label
   if (isAllChecked && allLabel) return allLabel
   const noun = label.toLowerCase()
+  if (checked.length === 0) return `No ${noun}s`
   if (checked.length > 1) return `${checked.length} ${noun}s`
   return options.find(({ id }) => id === checked[0])?.name ?? `1 ${noun}`
 }
@@ -127,6 +135,8 @@ type Props = {
   checked: number[]
   /** Text for an extra checkbox that checks or clears every option. Left out when not provided. */
   allLabel?: string
+  /** Whether everything is checked until someone unchecks something, rather than the other way around. */
+  isAllByDefault?: boolean
   /** Called with the IDs of the options that are now checked. */
   onChange: (checked: number[]) => void
 }

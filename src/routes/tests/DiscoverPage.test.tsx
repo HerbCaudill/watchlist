@@ -110,7 +110,7 @@ describe("DiscoverPage", () => {
     expect(screen.getByText("Nothing new here right now")).toBeInTheDocument()
   })
 
-  it("filters by genre, and offers to clear filters that leave nothing", async () => {
+  it("hides titles with an unchecked genre, and offers to clear filters that leave nothing", async () => {
     const user = userEvent.setup()
     discovered = [movieFixture, noRatingsFixture]
     info = new Map([
@@ -120,7 +120,8 @@ describe("DiscoverPage", () => {
     render(<DiscoverPage />)
 
     await user.click(screen.getByRole("button", { name: "Genre" }))
-    await user.click(screen.getByRole("checkbox", { name: "Comedy" }))
+    for (const checkbox of screen.getAllByRole("checkbox")) expect(checkbox).toBeChecked()
+    await user.click(screen.getByRole("checkbox", { name: "Drama" }))
     expect(screen.getAllByRole("article")).toHaveLength(1)
     expect(screen.getByText(noRatingsFixture.title)).toBeInTheDocument()
 
@@ -138,8 +139,28 @@ describe("DiscoverPage", () => {
     info = new Map([[movieFixture.id, { genres: [drama], popularity: 1, services: [] }]])
     render(<DiscoverPage />)
     await userEvent.click(screen.getByRole("button", { name: "Genre" }))
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1)
     expect(screen.getByRole("checkbox", { name: "Drama" })).toBeInTheDocument()
+    expect(screen.queryByRole("checkbox", { name: "Comedy" })).not.toBeInTheDocument()
+  })
+
+  it("unchecks every genre at once, to choose from scratch", async () => {
+    const user = userEvent.setup()
+    discovered = [movieFixture, noRatingsFixture]
+    info = new Map([
+      [movieFixture.id, { genres: [drama], popularity: 1, services: [] }],
+      [noRatingsFixture.id, { genres: [comedy], popularity: 1, services: [] }],
+    ])
+    render(<DiscoverPage />)
+
+    await user.click(screen.getByRole("button", { name: "Genre" }))
+    await user.click(screen.getByRole("checkbox", { name: "All genres" }))
+    expect(screen.queryByRole("article")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("checkbox", { name: "Comedy" }))
+    expect(screen.getAllByRole("article")).toHaveLength(1)
+    expect(screen.getByText(noRatingsFixture.title)).toBeInTheDocument()
+    await user.keyboard("{Escape}")
+    expect(screen.getByRole("button", { name: "Genre: Comedy" })).toBeInTheDocument()
   })
 
   it("remembers the filters and sort order", async () => {

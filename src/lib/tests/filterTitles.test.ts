@@ -24,9 +24,10 @@ describe("filterTitles", () => {
     expect(titles({})).toEqual(["Banana", "apple", "Unknown", "Cherry"])
   })
 
-  it("filters by genre, matching any of those chosen", () => {
-    expect(titles({ genres: [drama.id] })).toEqual(["Banana", "Cherry"])
-    expect(titles({ genres: [drama.id, comedy.id] })).toEqual(["Banana", "apple", "Cherry"])
+  it("leaves out every title that has a hidden genre, whatever its other genres", () => {
+    expect(titles({ hiddenGenres: [drama.id] })).toEqual(["apple"])
+    expect(titles({ hiddenGenres: [comedy.id] })).toEqual(["Cherry"])
+    expect(titles({ hiddenGenres: [drama.id, comedy.id] })).toEqual([])
   })
 
   it("filters by service, matching any of those chosen", () => {
@@ -35,9 +36,9 @@ describe("filterTitles", () => {
   })
 
   it("combines filters", () => {
-    expect(titles({ genres: [drama.id], services: [netflixFixture.id, hboFixture.id] })).toEqual([
-      "Banana",
-    ])
+    expect(
+      titles({ hiddenGenres: [drama.id], services: [netflixFixture.id, hboFixture.id] }),
+    ).toEqual(["apple"])
   })
 
   it("sorts by score, popularity, release date, or title, with unknowns last", () => {
@@ -53,7 +54,7 @@ function titles(
   /** Filters that differ from showing everything as it was added. */
   filters: Partial<TitleFilters>,
 ) {
-  const all: TitleFilters = { genres: [], services: [], sort: "added", ...filters }
+  const all: TitleFilters = { hiddenGenres: [], services: [], sort: "added", ...filters }
   return filterTitles(items, all, info).map(item => item.title)
 }
 

@@ -26,10 +26,10 @@ type Story = StoryObj<typeof FilterRow>
 
 /** Nothing filtered. */
 export const Default: Story = {
-  args: { filters: { genres: [], services: [], sort: "added" } },
+  args: { filters: { hiddenGenres: [], services: [], sort: "added" } },
 }
 
 /** Both filters in use, with a long genre name. */
 export const Filtered: Story = {
-  args: { filters: { genres: [10759], services: [8, 119], sort: "score" } },
+  args: { filters: { hiddenGenres: [35], services: [8, 119], sort: "score" } },
 }

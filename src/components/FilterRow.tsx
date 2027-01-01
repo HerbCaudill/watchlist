@@ -14,13 +14,25 @@ import type { Genre, SortOrder, TitleFilters } from "@/types"
 
 /** Row of controls for filtering titles by genre and streaming service, and for sorting them. */
 export function FilterRow({ filters, genres, sortOrders, onChange }: Props) {
+  const genreIds = genres.map(({ id }) => id)
+
   return (
     <div role="group" aria-label="Filters" className="flex items-center gap-2">
       <CheckboxFilter
         label="Genre"
         options={genres}
-        checked={filters.genres}
-        onChange={genres => onChange({ genres })}
+        checked={genreIds.filter(id => !filters.hiddenGenres.includes(id))}
+        allLabel="All genres"
+        isAllByDefault
+        onChange={checked =>
+          onChange({
+            hiddenGenres: [
+              // Genres that no title has right now aren't offered, but stay hidden.
+              ...filters.hiddenGenres.filter(id => !genreIds.includes(id)),
+              ...genreIds.filter(id => !checked.includes(id)),
+            ],
+          })
+        }
       />
       <CheckboxFilter
         label="Service"

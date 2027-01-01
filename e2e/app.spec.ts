@@ -401,7 +401,7 @@ test.describe("Discover filters", () => {
     await expect(fightClub).toBeVisible({ timeout: 30000 })
 
     await page.getByRole("button", { name: "Genre" }).click()
-    await page.getByRole("checkbox", { name: "Science Fiction" }).check()
+    await page.getByRole("checkbox", { name: "Drama" }).uncheck()
     await expect(fightClub).not.toBeVisible()
     await page.keyboard.press("Escape")
 

@@ -104,8 +104,8 @@ export type SortOrder = "added" | "score" | "popular" | "newest" | "title"
 
 /** How a list of titles is filtered and sorted. */
 export interface TitleFilters {
-  /** IDs of the genres to show. A title needs only one of them. Empty for everything. */
-  genres: number[]
+  /** IDs of the genres to leave out. A title is hidden if it has any of them. */
+  hiddenGenres: number[]
   /** IDs of the streaming services to show. A title needs only one of them. Empty for everything. */
   services: number[]
   /** The order to show titles in. */
