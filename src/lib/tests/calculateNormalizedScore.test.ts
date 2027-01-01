@@ -3,7 +3,26 @@ import { calculateNormalizedScore } from "../calculateNormalizedScore"
 import type { Ratings } from "@/types"
 
 describe("calculateNormalizedScore", () => {
-  it("averages all three sources", () => {
+  it("averages TMDB's user rating with the other sources", () => {
+    const ratings: Ratings = {
+      rottenTomatoes: { critics: 100 },
+      tmdb: { score: 7.2, votes: 192 },
+    }
+    // (100 + 72) / 2 = 86
+    expect(calculateNormalizedScore(ratings)).toBe(86)
+  })
+
+  it("pulls a high score halfway to the typical score when it's the only one", () => {
+    // (100 + 70) / 2 = 85
+    expect(calculateNormalizedScore({ rottenTomatoes: { critics: 100 } })).toBe(85)
+  })
+
+  it("pulls a low score halfway to the typical score when it's the only one", () => {
+    // (20 + 70) / 2 = 45
+    expect(calculateNormalizedScore({ tmdb: { score: 2, votes: 500 } })).toBe(45)
+  })
+
+  it("averages three sources", () => {
     const ratings: Ratings = {
       rottenTomatoes: { critics: 90 },
       metacritic: 80,
@@ -11,27 +30,6 @@ describe("calculateNormalizedScore", () => {
     }
     // (90 + 80 + 70) / 3 = 80
     expect(calculateNormalizedScore(ratings)).toBe(80)
-  })
-
-  it("returns RT critics score alone", () => {
-    const ratings: Ratings = {
-      rottenTomatoes: { critics: 85 },
-    }
-    expect(calculateNormalizedScore(ratings)).toBe(85)
-  })
-
-  it("returns Metacritic score alone", () => {
-    const ratings: Ratings = {
-      metacritic: 72,
-    }
-    expect(calculateNormalizedScore(ratings)).toBe(72)
-  })
-
-  it("returns IMDb score alone (scaled to 0-100)", () => {
-    const ratings: Ratings = {
-      imdb: { score: 8.5, votes: 500 },
-    }
-    expect(calculateNormalizedScore(ratings)).toBe(85)
   })
 
   it("averages RT critics and Metacritic", () => {
@@ -97,6 +95,7 @@ describe("calculateNormalizedScore", () => {
   it("ignores RT audience score (only uses critics)", () => {
     const ratings: Ratings = {
       rottenTomatoes: { critics: 50, audience: 99 },
+      metacritic: 50,
     }
     expect(calculateNormalizedScore(ratings)).toBe(50)
   })
@@ -104,6 +103,7 @@ describe("calculateNormalizedScore", () => {
   it("ignores IMDb votes", () => {
     const ratings: Ratings = {
       imdb: { score: 5, votes: 999999 },
+      metacritic: 50,
     }
     expect(calculateNormalizedScore(ratings)).toBe(50)
   })

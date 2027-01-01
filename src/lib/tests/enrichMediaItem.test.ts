@@ -53,6 +53,28 @@ describe("enrichMediaItem", () => {
     expect(requestedUrls()).toContain("https://www.omdbapi.com/?apikey=test-omdb-key&i=tt0137523")
   })
 
+  it("keeps the TMDB rating alongside OMDB's", async () => {
+    mockApis({
+      externalIds: { imdb_id: "tt0137523" },
+      omdb: {
+        Ratings: [{ Source: "Rotten Tomatoes", Value: "100%" }],
+        imdbRating: "N/A",
+        imdbVotes: "N/A",
+      },
+    })
+
+    const result = await enrichMediaItem({
+      ...bareItem,
+      ratings: { tmdb: { score: 7.2, votes: 192 } },
+    })
+
+    expect(result.ratings).toEqual({
+      rottenTomatoes: { critics: 100 },
+      tmdb: { score: 7.2, votes: 192 },
+    })
+    expect(result.normalizedScore).toBe(86)
+  })
+
   it("does not mutate the original item", async () => {
     mockApis({ externalIds: { imdb_id: "tt0137523" } })
     const original = { ...bareItem }

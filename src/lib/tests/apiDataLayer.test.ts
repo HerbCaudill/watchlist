@@ -3,7 +3,10 @@ import { Effect } from "@/lib/effect"
 import { discoverTmdb } from "@/lib/discoverTmdb"
 import { fetchOmdbDataEffect } from "@/lib/fetchOmdbDataEffect"
 import { getCachedEnrichedMediaItem } from "@/lib/getCachedEnrichedMediaItem"
+import { getMediaItemCacheKey } from "@/lib/getMediaItemCacheKey"
 import { isRetryableApiError } from "@/lib/isRetryableApiError"
+import { MEDIA_ITEM_CACHE_VERSION } from "@/lib/constants"
+import { writeCache } from "@/lib/writeCache"
 import type { MediaItem } from "@/types"
 
 const bareMovie: MediaItem = {
@@ -169,5 +172,24 @@ describe("Effect data layer", () => {
     })
     expect(cached).toEqual(enriched)
     expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
+  it("rescores a cached title with its latest TMDB rating, without looking it up again", async () => {
+    writeCache(
+      getMediaItemCacheKey(bareMovie),
+      { ...bareMovie, ratings: { rottenTomatoes: { critics: 100 } }, normalizedScore: 100 },
+      { version: MEDIA_ITEM_CACHE_VERSION, ttlMs: 60_000 },
+    )
+
+    const result = await Effect.runPromise(
+      getCachedEnrichedMediaItem({ ...bareMovie, ratings: { tmdb: { score: 7.2, votes: 192 } } }),
+    )
+
+    expect(result.ratings).toEqual({
+      rottenTomatoes: { critics: 100 },
+      tmdb: { score: 7.2, votes: 192 },
+    })
+    expect(result.normalizedScore).toBe(86)
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

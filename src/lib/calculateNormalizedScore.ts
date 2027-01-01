@@ -1,27 +1,33 @@
 import type { Ratings } from "@/types"
 
 /**
- * Average available scores (RT critics, Metacritic, IMDb x 10) on a 0-100 scale.
- * Returns the rounded average of available scores, or `null` if no scores are available.
+ * Average the available scores (RT critics, Metacritic, IMDb, and TMDB) on a 0-100 scale, rounded.
+ * Returns `null` if there aren't any.
  */
 export function calculateNormalizedScore(
   /** Aggregated ratings from multiple review sources. */
-  ratings: Ratings,
+  {
+    rottenTomatoes,
+    metacritic,
+    imdb,
+    tmdb,
+  }: Ratings,
 ): number | null {
-  const scores: number[] = []
-
-  if (ratings.rottenTomatoes?.critics != null) {
-    scores.push(ratings.rottenTomatoes.critics) // Already 0-100
-  }
-  if (ratings.metacritic != null) {
-    scores.push(ratings.metacritic) // Already 0-100
-  }
-  if (ratings.imdb?.score != null) {
-    scores.push(ratings.imdb.score * 10) // Convert 0-10 to 0-100
-  }
+  const scores = [
+    rottenTomatoes?.critics,
+    metacritic,
+    imdb && imdb.score * 10,
+    tmdb && tmdb.score * 10,
+  ].filter(score => score != null)
 
   if (scores.length === 0) return null
 
-  const average = scores.reduce((a, b) => a + b, 0) / scores.length
-  return Math.round(average)
+  // One source alone can be extreme on thin evidence, such as 100% on Rotten Tomatoes from a few
+  // lukewarm reviews, so count a typical score alongside it until a second source backs it up.
+  if (scores.length === 1) scores.push(TYPICAL_SCORE)
+
+  return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
 }
+
+/** Roughly what popular recent titles average across the four sources. */
+const TYPICAL_SCORE = 70

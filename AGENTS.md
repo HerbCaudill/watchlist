@@ -79,7 +79,9 @@ The page itself never scrolls. `AppShell` keeps the search area and tabs in plac
 
 ### Ratings
 
-OMDB ratings are looked up by the IMDb ID that TMDB gives for a title, never by title and year, because OMDB's title search often returns a namesake. A title without an IMDb ID is left unrated.
+OMDB ratings are looked up by the IMDb ID that TMDB gives for a title, never by title and year, because OMDB's title search often returns a namesake. A title without an IMDb ID gets no OMDB ratings.
+
+TMDB's own user rating comes with the results we already fetch, and counts once it has 50 votes. A title's score is the average of Rotten Tomatoes critics, Metacritic, IMDb, and TMDB. If only one of them has a score, it's averaged with a typical score of 70, so that a few lukewarm reviews can't put a title at the top of Discover. Scores are recalculated when a title is read from the cache, so changing the formula only needs a new `DISCOVER_LIST_CACHE_VERSION`, not new OMDB requests. Scores saved in the watchlist stay as they were when the title was added.
 
 ### Watched titles and Discover
 
