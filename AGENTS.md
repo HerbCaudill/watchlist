@@ -84,6 +84,10 @@ API keys are loaded via Vite's `import.meta.env`:
 - `VITE_HSYNC_SERVER_URL` — Optional Subduction sync server WebSocket URL (e.g. `ws://127.0.0.1:8080` or `wss://sync.herbcaudill.com`)
 - `VITE_HSYNC_SERVER_KEY` — Optional 32-byte verifying key of the Subduction sync server
 
+## Deployment
+
+Pushing to `main` deploys to https://watchlist.herbcaudill.com through Vercel. `@herbcaudill/hsync` is linked from the sibling `../hsync` folder, so the `installCommand` in `vercel.json` clones and builds hsync's `main` branch there first. Push hsync changes before the watchlist changes that need them. A change pushed only to hsync doesn't redeploy watchlist.
+
 ## Known issues
 
 - **Effect version pinned to 3.14.21**: The `effect` dependency is pinned to match `@dxos/echo`'s
