@@ -55,7 +55,7 @@ The app follows a phased implementation plan:
 1. **Presentational components** — Storybook-driven, each in `src/components/`
 2. **Data layer** — Effect-returning API functions in `src/lib/` with typed `ApiError` failures, retry for transient network/5xx errors, and Effect Schema decoders in `src/schema/`
 3. **API services** — Promise compatibility wrappers for TMDB search/detail/discover, OMDB enrichment, and trailer lookup in `src/lib/`
-4. **hsync integration** — `WatchlistItem` Effect Schema (`audience: "family"` with per-person watched/rating state), `HsyncProvider`, `SyncDialog`, and one-time DXOS import (`scripts/importDxosWatchlist.ts`)
+4. **hsync integration** — `WatchlistItem` Effect Schema (`audience: "family"` with per-person watched/rating state), `HsyncProvider`, and `SyncDialog`
 5. **Wire together** — Hooks (`useSearch`, `useWatchlist`) connecting data to UI
 
 Key types are in `src/types.ts`. Fixtures for stories/tests go in `src/lib/fixtures.ts`.
@@ -132,27 +132,6 @@ API keys are loaded via Vite's `import.meta.env`:
 ## Deployment
 
 Pushing to `main` deploys to https://watchlist.herbcaudill.com through Vercel. `@herbcaudill/hsync` is linked from the sibling `../hsync` folder, so the `installCommand` in `vercel.json` clones and builds hsync's `main` branch there first. Push hsync changes before the watchlist changes that need them. A change pushed only to hsync doesn't redeploy watchlist.
-
-## Known issues
-
-- **Effect version pinned to 3.14.21**: The `effect` dependency is pinned to match `@dxos/echo`'s
-  exact version. A version mismatch causes `[TypeId]` unique symbol conflicts that break type
-  compatibility between DXOS schema types and Effect Schema types in `tsc -b` composite builds.
-  When upgrading DXOS, check `node_modules/@dxos/echo/package.json` for its `effect` version and
-  keep the project's `effect` dependency in sync.
-- **DXOS object creation**: Use `Obj.make()` from `@dxos/echo` (not `live()` from
-  `@dxos/react-client/echo`) to create typed ECHO objects. `Obj.make` properly omits the `[KindId]`
-  symbol from creation props; `live()` uses a different `CreationProps` type that doesn't.
-- **DXOS shell + React 19**: `@dxos/shell@0.8.3` bundles React 18 jsx-runtime that references
-  `ReactCurrentDispatcher`, removed in React 19. The `shell` prop on `ClientProvider` is omitted
-  in `main.tsx` until DXOS is upgraded to a React 19-compatible version.
-- **DXOS React 18 dep**: `@dxos/echo-signals` depends on `react@18.2.0` directly. The Vite config
-  uses `resolve.alias` to force all imports to the project's React 19 to avoid dual instances.
-- **Rollup TDZ bug with DXOS SpaceProxy**: Rollup places `let _inspectCustom` declarations after
-  the class body that uses them as computed property keys, causing a temporal dead zone error in
-  production builds. The `fixRollupTdzPlugin()` in `vite.config.ts` patches these declarations
-  from `let` to `var` in the generated output (both main bundle and worker). This is needed until
-  Rollup fixes the variable ordering for class computed property keys.
 
 ## oxfmt config
 

@@ -15,7 +15,6 @@ vi.mock("@/hsync/HsyncProvider", () => ({
     createDeviceLink,
     createPersonInvitation,
     joinLink,
-    importDxosJson: vi.fn(),
   }),
 }))
 

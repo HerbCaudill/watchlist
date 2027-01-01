@@ -1,11 +1,5 @@
 import { useState } from "react"
-import {
-  IconArrowLeft,
-  IconDevices,
-  IconQrcode,
-  IconUpload,
-  IconUserPlus,
-} from "@tabler/icons-react"
+import { IconArrowLeft, IconDevices, IconQrcode, IconUserPlus } from "@tabler/icons-react"
 import { InvitationCode } from "@/components/InvitationCode"
 import { QrScanner } from "@/components/QrScanner"
 import {
@@ -18,7 +12,7 @@ import {
 import { useHoldUpdates } from "@/components/useHoldUpdates"
 import { useHsync } from "@/hsync/HsyncProvider"
 
-/** Modal dialog for managing hsync device links, family invitations, and one-time DXOS import. */
+/** Modal dialog for managing hsync device links and family invitations. */
 export function SyncDialog({ open, onOpenChange }: Props) {
   const { identity, status, error } = useHsync()
 
@@ -42,7 +36,7 @@ export function SyncDialog({ open, onOpenChange }: Props) {
 
 /** The dialog's main menu, and the invitation and camera views that replace it. */
 function SyncDialogBody() {
-  const { status, createDeviceLink, createPersonInvitation, joinLink, importDxosJson } = useHsync()
+  const { status, createDeviceLink, createPersonInvitation, joinLink } = useHsync()
 
   const [view, setView] = useState<View>({ name: "menu" })
   const [personName, setPersonName] = useState("Lynne")
@@ -100,19 +94,6 @@ function SyncDialogBody() {
       setJoinInput("")
       setFeedback("Device enrolled and synced.")
     }, "Joining…")
-  }
-
-  const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const input = event.target
-    const file = input.files?.[0]
-    if (!file) return
-    await run(async () => {
-      const result = await importDxosJson(JSON.parse(await file.text()))
-      setFeedback(
-        `Imported ${result.imported} item${result.imported === 1 ? "" : "s"}${result.skipped ? ` (${result.skipped} skipped)` : ""}.`,
-      )
-    })
-    input.value = ""
   }
 
   if (view.name !== "menu") {
@@ -204,21 +185,6 @@ function SyncDialogBody() {
             Join
           </button>
         </div>
-      </div>
-
-      {/* One-time DXOS JSON import */}
-      <div className="border-border flex items-center justify-between gap-2 border-t pt-3">
-        <span className="text-muted-foreground text-xs">Import legacy DXOS export (.json)</span>
-        <label className="border-border hover:bg-muted flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium">
-          <IconUpload size={14} />
-          Import JSON
-          <input
-            type="file"
-            accept="application/json,.json"
-            onChange={handleImportFile}
-            className="hidden"
-          />
-        </label>
       </div>
 
       {feedback && (

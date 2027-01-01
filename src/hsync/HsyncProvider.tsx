@@ -8,7 +8,6 @@ import {
 } from "@herbcaudill/hsync/browser"
 import { useHoldUpdates } from "@/components/useHoldUpdates"
 import { holdUpdatesWhileSaving } from "@/hsync/holdUpdatesWhileSaving"
-import { importDxosWatchlist, type ImportDxosWatchlistResult } from "@/lib/importDxosWatchlist"
 import { resolvePersonKey } from "@/lib/resolvePersonKey"
 import { WatchlistItem } from "@/schema/WatchlistItem"
 
@@ -35,8 +34,6 @@ export interface HsyncContextValue {
   createPersonInvitation: (personName?: string) => Promise<string>
   /** Re-enroll this browser by redeeming a device link or person invitation. */
   joinLink: (link: string, personName?: string) => Promise<void>
-  /** Import legacy DXOS WatchlistItem JSON into the synced family collection. */
-  importDxosJson: (raw: unknown) => Promise<ImportDxosWatchlistResult>
 }
 
 const HsyncContext = createContext<HsyncContextValue | null>(null)
@@ -229,14 +226,6 @@ export function HsyncProvider({ children }: Props) {
     [applyClient],
   )
 
-  const importDxosJson = useCallback(
-    async (raw: unknown) => {
-      if (!collection) throw new Error("Watchlist collection is not ready yet")
-      return importDxosWatchlist(raw, collection)
-    },
-    [collection],
-  )
-
   const personKey = useMemo(() => resolvePersonKey(identity), [identity])
 
   const value = useMemo<HsyncContextValue>(
@@ -250,7 +239,6 @@ export function HsyncProvider({ children }: Props) {
       createDeviceLink,
       createPersonInvitation,
       joinLink,
-      importDxosJson,
     }),
     [
       client,
@@ -262,7 +250,6 @@ export function HsyncProvider({ children }: Props) {
       createDeviceLink,
       createPersonInvitation,
       joinLink,
-      importDxosJson,
     ],
   )
 

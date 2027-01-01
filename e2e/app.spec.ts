@@ -658,19 +658,17 @@ test.describe("scrolling on a phone", () => {
   test.use({ viewport: { width: 393, height: 659 } })
 
   test("keeps the header and tabs in place and returns to the same spot", async ({ page }) => {
-    await page.goto("/movies/watchlist")
-    await page.getByLabel("Sync and devices").click()
-    await expect(page.getByText(/Signed in as/)).toBeVisible({ timeout: 30000 })
-    await page.locator("input[type=file]").setInputFiles(watchlistExport(30))
-    await expect(page.getByText("Imported 30 items.")).toBeVisible()
-    await page.getByRole("button", { name: "Close" }).click()
+    await mockApis(page)
+    await mockDiscoverMovies(page, 30)
+    await page.goto("/movies/discover")
+    await expect(page.getByText("Movie 30", { exact: true })).toBeAttached({ timeout: 30000 })
 
     // Three to a row
     const [first, third, fourth] = await Promise.all(
       ["Movie 1", "Movie 3", "Movie 4"].map(title =>
         page
           .getByRole("article")
-          .filter({ hasText: new RegExp(`${title}$`) })
+          .filter({ has: page.getByText(title, { exact: true }) })
           .boundingBox(),
       ),
     )
@@ -706,20 +704,27 @@ function toHex(
   return `#${channels.map(channel => Number(channel).toString(16).padStart(2, "0")).join("")}`
 }
 
-/** Build a watchlist export file with some movies, newest first. */
-function watchlistExport(
+/** Fill Discover with numbered movies. Call this after `mockApis` so that it takes precedence. */
+async function mockDiscoverMovies(
+  /** The page to set up. */
+  page: Page,
   /** How many movies. */
   count: number,
 ) {
-  const items = Array.from({ length: count }, (_, i) => ({
-    tmdbId: i + 1,
+  const results = Array.from({ length: count }, (_, i) => ({
+    ...mockTmdbMovieSearchResponse.results[0],
+    id: i + 1,
     title: `Movie ${i + 1}`,
-    mediaType: "movie",
-    addedAt: new Date(Date.UTC(2027, 0, 1) - i * 1000).toISOString(),
   }))
-  return {
-    name: "watchlist.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify({ items })),
-  }
+  await page.route("**/api.themoviedb.org/3/discover/movie**", async route => {
+    const isFirstPage = new URL(route.request().url()).searchParams.get("page") === "1"
+    await route.fulfill({
+      json: {
+        page: isFirstPage ? 1 : 2,
+        results: isFirstPage ? results : [],
+        total_pages: 2,
+        total_results: count,
+      },
+    })
+  })
 }
