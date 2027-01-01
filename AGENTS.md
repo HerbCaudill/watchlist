@@ -90,6 +90,8 @@ The `watchlist.items` collection also keeps titles someone has watched or rated 
 
 Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist or watched by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one. When a title's lookup fails, usually because that limit ran out, it's ranked by its TMDB rating alone and looked up again on the next load.
 
+Discover shows the last list it had right away, however old, and replaces it once a new one is ready. A list with failed lookups is saved too, but already expired, so it's shown next time while the missing titles are looked up. `useTitleInfo` does the same with each title's genres and services, so that filters don't have to wait either.
+
 ### Filters and streaming services
 
 Both tabs show their titles in a `FilteredGrid`, which filters by genre and streaming service, sorts, and remembers the choices on the device. Checking several genres or services shows titles that have any of them. The controls belong to the grid but appear in the header above the card: `AppShell` has an empty slot there, and the grid renders into it with a portal. `useTitleInfo` looks up what that needs – genres, popularity, release date, and streaming services – with one TMDB request per title, so none of it is stored in hsync. It's cached for a day, apart from the 30-day media item cache, because titles come and go from streaming services.

@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from "@testing-library/react"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { movieFixture, tvShowFixture } from "@/lib/fixtures"
 import { useTitleInfo } from "../useTitleInfo"
 
@@ -11,6 +11,10 @@ describe("useTitleInfo", () => {
     localStorage.clear()
     vi.stubEnv("VITE_TMDB_API_KEY", "tmdb-key")
     vi.stubGlobal("fetch", vi.fn())
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it("finds each title's details and the services that stream it in Spain", async () => {
@@ -51,6 +55,43 @@ describe("useTitleInfo", () => {
 
     await waitFor(() => expect(second.result.current.info.size).toBe(1))
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("uses what it found last time while it looks for changes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    mockProviders({ "movie/550": { ES: { flatrate: [netflix] } } })
+    const first = renderHook(() => useTitleInfo([movieFixture]))
+    await waitFor(() => expect(first.result.current.info.size).toBe(1))
+    vi.setSystemTime(Date.now() + 7 * 24 * 60 * 60 * 1_000)
+    mockProviders({ "movie/550": { ES: { flatrate: [hulu] } } })
+
+    const { result } = renderHook(() => useTitleInfo([movieFixture]))
+
+    const serviceNames = () =>
+      result.current.info.get(movieFixture.id)?.services.map(({ name }) => name)
+    expect(serviceNames()).toEqual(["Netflix"])
+    expect(result.current.isLoading).toBe(false)
+    await waitFor(() => expect(serviceNames()).toEqual(["Hulu"]))
+  })
+
+  it("isn't loading again when a title joins a list it has looked up", async () => {
+    mockProviders({ "movie/550": {}, "tv/1396": {} })
+    const wasLoading: boolean[] = []
+    const { result, rerender } = renderHook(
+      ({ items }) => {
+        const state = useTitleInfo(items)
+        wasLoading.push(state.isLoading)
+        return state
+      },
+      { initialProps: { items: [movieFixture] } },
+    )
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+    wasLoading.length = 0
+
+    rerender({ items: [movieFixture, tvShowFixture] })
+
+    await waitFor(() => expect(result.current.info.size).toBe(2))
+    expect(wasLoading).not.toContain(true)
   })
 })
 

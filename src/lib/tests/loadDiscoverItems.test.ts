@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Effect } from "@/lib/effect"
-import { getDiscoverDateWindow } from "@/lib/getDiscoverDateWindow"
+import { readDiscoverCache } from "@/lib/readDiscoverCache"
 import { writeDiscoverCache } from "@/lib/writeDiscoverCache"
 import { movieFixture, tvShowFixture } from "@/lib/fixtures"
 import type { ApiError } from "@/lib/apiTypes"
@@ -32,7 +32,7 @@ describe("loadDiscoverItems", () => {
   })
 
   it("returns fresh Discover-list cache without calling TMDB", async () => {
-    writeDiscoverCache("movie", getDiscoverDateWindow(), [movieFixture])
+    writeDiscoverCache("movie", [movieFixture], { isComplete: true })
 
     await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([movieFixture])
     expect(discoverTmdb).not.toHaveBeenCalled()
@@ -65,6 +65,8 @@ describe("loadDiscoverItems", () => {
       movieFixture,
       { ...candidate, normalizedScore: 80 },
     ])
+    // It's good enough to show in the meantime.
+    expect(readDiscoverCache("movie", { allowExpired: true })).toHaveLength(2)
 
     vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item =>
       Effect.succeed(item.id === candidate.id ? tvShowFixture : item),

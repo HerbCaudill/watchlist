@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { getDiscoverCacheKey } from "@/lib/getDiscoverCacheKey"
 import { getDiscoverDateWindow } from "@/lib/getDiscoverDateWindow"
 import { rankDiscoverItems } from "@/lib/rankDiscoverItems"
 import { dedupeDiscoverItems } from "@/lib/dedupeDiscoverItems"
@@ -30,12 +29,6 @@ describe("Discover pure logic", () => {
       fromDate: "2025-05-14",
       toDate: "2026-05-14",
     })
-  })
-
-  it("builds cache keys from media type and query date window", () => {
-    expect(getDiscoverCacheKey("movie", { fromDate: "2025-05-14", toDate: "2026-05-14" })).toBe(
-      "discover:movie:2026-05-14:12mo:popular:v1",
-    )
   })
 
   it("dedupes by media type and TMDB ID", () => {

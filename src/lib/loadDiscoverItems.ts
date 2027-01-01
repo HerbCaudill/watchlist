@@ -18,10 +18,10 @@ export function loadDiscoverItems(
   keys?: ApiKeys,
 ) {
   return Effect.gen(function* () {
-    const window = getDiscoverDateWindow()
-    const cached = readDiscoverCache(mediaType, window)
+    const cached = readDiscoverCache(mediaType)
     if (cached) return cached
 
+    const window = getDiscoverDateWindow()
     const pages = yield* Effect.forEach(
       Array.from({ length: CANDIDATE_PAGES }, (_, i) => i + 1),
       page => discoverTmdb(mediaType, { apiKey: keys?.tmdbApiKey, page, ...window }),
@@ -37,9 +37,10 @@ export function loadDiscoverItems(
       candidates.map((item, i) => enriched[i] ?? scoreCandidate(item)),
     )
 
-    // If any lookups failed, try again next time. The titles that succeeded are cached individually,
-    // so only the missing ones are looked up again.
-    if (!enriched.includes(null)) writeDiscoverCache(mediaType, window, ranked)
+    // If any lookups failed, the list will do for now, but try again next time. The titles that
+    // succeeded are cached individually, so only the missing ones are looked up again.
+    const isComplete = !enriched.includes(null)
+    if (isComplete || ranked.length > 0) writeDiscoverCache(mediaType, ranked, { isComplete })
     return ranked
   })
 }

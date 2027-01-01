@@ -1,5 +1,6 @@
 import { readCache } from "@/lib/readCache"
 import { writeCache } from "@/lib/writeCache"
+import type { ReadCacheOptions } from "@/lib/apiTypes"
 import type { TitleRef } from "@/types"
 
 /** Create a cache that holds one kind of data about each title. */
@@ -16,8 +17,13 @@ export function createTitleCache<T>(
     `${prefix}:${mediaType}:${tmdbId}`
 
   return {
-    /** Get a title's data, or null if it isn't cached or is out of date. */
-    read: (/** The title. */ title: TitleRef) => readCache<T>(cacheKey(title), { version }),
+    /** Get a title's data, or null if it isn't cached or, unless that's allowed, is out of date. */
+    read: (
+      /** The title. */
+      title: TitleRef,
+      /** Whether data that's out of date will do. */
+      options: Pick<ReadCacheOptions, "allowExpired"> = {},
+    ) => readCache<T>(cacheKey(title), { version, ...options }),
 
     /** Save a title's data. */
     write: (/** The title. */ title: TitleRef, /** Its data. */ value: T) =>
