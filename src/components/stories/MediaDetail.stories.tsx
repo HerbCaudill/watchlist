@@ -27,6 +27,25 @@ export const Movie: Story = {
   },
 }
 
+/** Detail view with everything TMDB adds: length, genres, director, and cast. */
+export const WithDetails: Story = {
+  args: {
+    item: movieFixture,
+    genres: [{ id: 18, name: "Drama" }],
+    details: {
+      runtime: 139,
+      makers: ["David Fincher"],
+      cast: [
+        { id: 819, name: "Edward Norton", character: "Narrator" },
+        { id: 287, name: "Brad Pitt", character: "Tyler Durden" },
+        { id: 1283, name: "Helena Bonham Carter", character: "Marla Singer" },
+      ],
+    },
+    onAction: () => {},
+    onClose: () => {},
+  },
+}
+
 /** Full detail view of a TV show. */
 export const TvShow: Story = {
   args: {

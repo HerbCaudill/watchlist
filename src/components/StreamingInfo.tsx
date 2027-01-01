@@ -1,4 +1,5 @@
 import { ServiceLogo } from "@/components/ServiceLogo"
+import { formatList } from "@/lib/formatList"
 import { getMyServices } from "@/lib/getMyServices"
 import type { StreamingService } from "@/types"
 
@@ -20,14 +21,11 @@ export function StreamingInfo({ services }: Props) {
   ) : (
     <p className="text-muted-foreground text-sm">
       {others.length > 0
-        ? `Not on your services. In Spain it’s on ${listFormat.format(others)}.`
+        ? `Not on your services. In Spain it’s on ${formatList(others)}.`
         : "Not streaming in Spain"}
     </p>
   )
 }
-
-/** Joins names into a phrase, such as "A, B, and C". */
-const listFormat = new Intl.ListFormat("en-US")
 
 /** Props for the StreamingInfo component. */
 type Props = {

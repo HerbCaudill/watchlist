@@ -7,18 +7,22 @@ import {
   IconStar,
   IconStarFilled,
 } from "@tabler/icons-react"
+import { CastList } from "@/components/CastList"
 import { PosterImage } from "@/components/PosterImage"
 import { RatingsBar } from "@/components/RatingsBar"
 import { ScoreBadge } from "@/components/ScoreBadge"
 import { StreamingInfo } from "@/components/StreamingInfo"
+import { formatList } from "@/lib/formatList"
 import { cx } from "@/lib/utils"
 import type { PersonWatchState } from "@/schema/WatchlistItem"
-import type { MediaItem, StreamingService } from "@/types"
+import type { Genre, MediaItem, StreamingService, TitleDetails } from "@/types"
 
-/** Full detail view for a movie or TV show, with poster, plot, ratings, per-person watch state, trailer, and actions. */
+/** Full detail view for a movie or TV show, with poster, plot, cast, ratings, per-person watch state, trailer, and actions. */
 export function MediaDetail({
   item,
+  genres = [],
   services,
+  details,
   isOnWatchlist = false,
   currentPersonKey,
   byPerson,
@@ -32,6 +36,13 @@ export function MediaDetail({
   const otherPeople = Object.entries(effectiveByPerson).filter(
     ([person]) => person !== currentPersonKey,
   )
+
+  const facts = [
+    item.year,
+    details?.runtime && formatRuntime(details.runtime),
+    details?.seasons && `${details.seasons} ${details.seasons === 1 ? "season" : "seasons"}`,
+    genres.map(genre => genre.name).join(", "),
+  ].filter(Boolean)
 
   return (
     <div>
@@ -76,11 +87,21 @@ export function MediaDetail({
 
         {/* Info */}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          {/* Title and year */}
+          {/* Title, basic facts, and who made it */}
           <div>
             <h2 className="text-2xl font-bold">{item.title}</h2>
-            {item.year != null && (
-              <p className="text-muted-foreground mt-0.5 text-sm">{item.year}</p>
+            {facts.length > 0 && (
+              <ul className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-4 text-sm">
+                {facts.map(fact => (
+                  <li key={fact}>{fact}</li>
+                ))}
+              </ul>
+            )}
+            {details && details.makers.length > 0 && (
+              <p className="text-muted-foreground mt-0.5 text-sm">
+                {item.mediaType === "movie" ? "Directed" : "Created"} by{" "}
+                {formatList(details.makers)}
+              </p>
             )}
           </div>
 
@@ -163,16 +184,36 @@ export function MediaDetail({
           </div>
         )}
       </div>
+
+      {/* Cast */}
+      {details && details.cast.length > 0 && (
+        <div className="mt-8">
+          <CastList cast={details.cast} />
+        </div>
+      )}
     </div>
   )
+}
+
+/** Format a length in minutes, such as "2h 19m". */
+function formatRuntime(
+  /** The length in minutes. */
+  minutes: number,
+) {
+  const hours = Math.floor(minutes / 60)
+  return [hours && `${hours}h`, minutes % 60 && `${minutes % 60}m`].filter(Boolean).join(" ")
 }
 
 /** Props for the MediaDetail component. */
 type Props = {
   /** The media item to display in detail. */
   item: MediaItem
+  /** The item's genres. Left out while they aren't known. */
+  genres?: Genre[]
   /** Every service that streams the item. Left out while it isn't known. */
   services?: StreamingService[]
+  /** The item's length, who made it, and who's in it. Left out while they aren't known. */
+  details?: TitleDetails
   /** Whether this item is already on the user's watchlist. Controls action button text. */
   isOnWatchlist?: boolean
   /** Normalized key of the current person (e.g. "herb", "lynne"). */

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router"
 import { useOutletContext } from "react-router"
 import { MediaDetail } from "@/components/MediaDetail"
+import { useTitleDetails } from "@/hooks/useTitleDetails"
 import { useTitleInfo } from "@/hooks/useTitleInfo"
 import { enrichMediaItem } from "@/lib/enrichMediaItem"
 import { fetchTmdbDetails } from "@/lib/fetchTmdbDetails"
@@ -27,6 +28,7 @@ export function DetailPage() {
   const [item, setItem] = useState<MediaItem | null>(stateItem)
   const [isLoading, setIsLoading] = useState(!stateItem)
   const { info } = useTitleInfo(item ? [item] : [])
+  const details = useTitleDetails({ mediaType, tmdbId })
 
   /** Load item data from TMDB if not provided via router state (e.g. direct URL access). */
   useEffect(() => {
@@ -94,7 +96,9 @@ export function DetailPage() {
   return (
     <MediaDetail
       item={item}
+      genres={info.get(item.id)?.genres}
       services={info.get(item.id)?.services}
+      details={details}
       isOnWatchlist={watchlist.isOnWatchlist(item)}
       currentPersonKey={watchlist.currentPersonKey}
       byPerson={watchlist.getItem(item)?.byPerson}

@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { movieFixture, noRatingsFixture, noPosterFixture } from "@/lib/fixtures"
+import { movieFixture, noRatingsFixture, noPosterFixture, tvShowFixture } from "@/lib/fixtures"
 import type { MediaItem } from "@/types"
 import { MediaDetail } from "../MediaDetail"
 
@@ -71,6 +71,42 @@ describe("MediaDetail", () => {
     expect(screen.getByText("RT Critics")).toBeInTheDocument()
     expect(screen.getByText("Metacritic")).toBeInTheDocument()
     expect(screen.getByText("IMDb")).toBeInTheDocument()
+  })
+
+  it("shows a movie's length, genres, director, and cast", () => {
+    render(
+      <MediaDetail
+        item={movieFixture}
+        genres={[
+          { id: 18, name: "Drama" },
+          { id: 53, name: "Thriller" },
+        ]}
+        details={{
+          runtime: 139,
+          makers: ["David Fincher"],
+          cast: [{ id: 819, name: "Edward Norton", character: "Narrator" }],
+        }}
+      />,
+    )
+    expect(screen.getByText("2h 19m")).toBeInTheDocument()
+    expect(screen.getByText("Drama, Thriller")).toBeInTheDocument()
+    expect(screen.getByText("Directed by David Fincher")).toBeInTheDocument()
+    expect(
+      within(screen.getByRole("list", { name: "Cast" })).getByText("Edward Norton"),
+    ).toBeInTheDocument()
+    expect(screen.getByText("Narrator")).toBeInTheDocument()
+  })
+
+  it("shows a show's seasons and creators", () => {
+    render(
+      <MediaDetail
+        item={tvShowFixture}
+        details={{ seasons: 1, makers: ["Ann Lee", "Bo Diaz"], cast: [] }}
+      />,
+    )
+    expect(screen.getByText("1 season")).toBeInTheDocument()
+    expect(screen.getByText("Created by Ann Lee and Bo Diaz")).toBeInTheDocument()
+    expect(screen.queryByRole("list", { name: "Cast" })).not.toBeInTheDocument()
   })
 
   describe("trailer section", () => {

@@ -27,3 +27,9 @@ export const TITLE_INFO_CACHE_VERSION = 1
 
 /** The title info TTL in milliseconds. Titles come and go from streaming services, so it's short. */
 export const TITLE_INFO_CACHE_TTL_MS = 24 * 60 * 60 * 1_000
+
+/** The current version of cached title details. */
+export const TITLE_DETAILS_CACHE_VERSION = 1
+
+/** The title details TTL in milliseconds. A show can start a new season, so it isn't long. */
+export const TITLE_DETAILS_CACHE_TTL_MS = 24 * 60 * 60 * 1_000

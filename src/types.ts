@@ -70,6 +70,33 @@ export interface TitleInfo {
   services: StreamingService[]
 }
 
+/** What it takes to identify a title on TMDB. */
+export type TitleRef = Pick<MediaItem, "mediaType" | "tmdbId">
+
+/** Someone in a title's cast. */
+export interface CastMember {
+  /** TMDB's ID for the person. */
+  id: number
+  /** The actor's name. */
+  name: string
+  /** Who they play. */
+  character?: string
+  /** URL of a photo of them. */
+  photoUrl?: string
+}
+
+/** What only the detail page shows about a title. */
+export interface TitleDetails {
+  /** A movie's length in minutes. */
+  runtime?: number
+  /** How many seasons of a show have started. */
+  seasons?: number
+  /** Names of a movie's directors or a show's creators. */
+  makers: string[]
+  /** The main cast, most important first. */
+  cast: CastMember[]
+}
+
 /** Each title's info, by media item ID. Titles not looked up yet are missing. */
 export type InfoByTitle = ReadonlyMap<string, TitleInfo>
 

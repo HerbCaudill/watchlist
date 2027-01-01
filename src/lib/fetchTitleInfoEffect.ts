@@ -6,7 +6,7 @@ import { decodeJson } from "@/lib/decodeJson"
 import { fetchJson } from "@/lib/fetchJson"
 import { getRequiredApiKey } from "@/lib/getRequiredApiKey"
 import { retryTransient } from "@/lib/retryTransient"
-import type { MediaItem, TitleInfo } from "@/types"
+import type { TitleInfo, TitleRef } from "@/types"
 
 /** Fetch what a title can be filtered and sorted by, including every subscription service that streams it in our country. */
 export function fetchTitleInfoEffect(
@@ -14,7 +14,7 @@ export function fetchTitleInfoEffect(
   {
     mediaType,
     tmdbId,
-  }: Pick<MediaItem, "mediaType" | "tmdbId">,
+  }: TitleRef,
 ) {
   return Effect.gen(function* () {
     const apiKey = yield* getRequiredApiKey(undefined, import.meta.env.VITE_TMDB_API_KEY, "TMDB")
