@@ -62,4 +62,15 @@ describe("loadDiscoverItems", () => {
     ])
     expect(discoverTmdb).not.toHaveBeenCalled()
   })
+
+  it("tries again on the next load when every enrichment failed", async () => {
+    vi.mocked(discoverTmdb).mockReturnValue(Effect.succeed([movieFixture]))
+    vi.mocked(getCachedEnrichedMediaItem).mockReturnValue(Effect.fail(networkError))
+
+    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([])
+
+    vi.mocked(getCachedEnrichedMediaItem).mockReturnValue(Effect.succeed(movieFixture))
+
+    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([movieFixture])
+  })
 })

@@ -30,7 +30,8 @@ export function loadDiscoverItems(
     const enriched = yield* Effect.forEach(candidates, enrichCandidate(keys), { concurrency: 5 })
     const ranked = rankDiscoverItems(enriched.filter(item => item != null))
 
-    writeDiscoverCache(mediaType, window, ranked)
+    // An empty list usually means the ratings lookups failed, so try again next time.
+    if (ranked.length > 0) writeDiscoverCache(mediaType, window, ranked)
     return ranked
   })
 }
