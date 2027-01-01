@@ -1,5 +1,11 @@
 {
   "installCommand": "git clone --depth 1 https://github.com/HerbCaudill/hsync.git ../hsync && pnpm --dir ../hsync install --frozen-lockfile && pnpm --dir ../hsync build && pnpm install --frozen-lockfile",
+  "rewrites": [
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ],
   "git": {
     "deploymentEnabled": {
       "__dolt_remote_info__": false
