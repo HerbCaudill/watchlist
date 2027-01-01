@@ -1,3 +1,4 @@
+import { IconArrowsSort } from "@tabler/icons-react"
 import { CheckboxFilter } from "@/components/CheckboxFilter"
 import {
   Select,
@@ -32,8 +33,14 @@ export function FilterRow({ filters, genres, sortOrders, onChange }: Props) {
         <SelectTrigger
           size="sm"
           aria-label="Sort by"
-          className={cx(filterTriggerClasses(), "ml-auto lg:ml-0 [&_svg]:text-white!")}
+          className={cx(
+            filterTriggerClasses(),
+            "ml-auto lg:ml-0 [&_svg]:text-white!",
+            // Phones don't have room for the chevron as well as the sort icon.
+            "max-[399px]:[&>svg:last-child]:hidden",
+          )}
         >
+          <IconArrowsSort className="size-3.5" aria-hidden />
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" align="end" collisionPadding={8}>
