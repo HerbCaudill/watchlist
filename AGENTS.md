@@ -75,6 +75,16 @@ renders the shared chrome (search, toggle, tabs) and derives `mediaType`/`active
 Search state (`useSearch`) lives in the Layout as ephemeral UI state. `DetailPage` accepts items
 via router state (instant) or fetches from TMDB API (for direct URL access/deep links).
 
+The page itself never scrolls. `AppShell` keeps the search area and tabs in place and scrolls its content area, and `useScrollMemory` restores that area's position when going back.
+
+### Ratings
+
+OMDB ratings are looked up by the IMDb ID that TMDB gives for a title, never by title and year, because OMDB's title search often returns a namesake. A title without an IMDb ID is left unrated.
+
+### Invitations
+
+`SyncDialog` shows an invitation link as a QR code and can scan one with the camera (the `qr` package does both). An iPhone's home screen app and Safari keep separate data, so each is its own device. Scanning with the Camera app enrolls Safari; the installed app has to use its own scanner. hsync keeps links under 450 characters so the code stays easy to scan.
+
 ## Environment variables
 
 API keys are loaded via Vite's `import.meta.env`:

@@ -11,6 +11,14 @@ import { MediaCard } from "../MediaCard"
 const meta: Meta<typeof MediaCard> = {
   title: "Components/MediaCard",
   component: MediaCard,
+  // Cards fill their grid column, so give them one.
+  decorators: [
+    Story => (
+      <div className="w-32">
+        <Story />
+      </div>
+    ),
+  ],
 }
 
 export default meta

@@ -64,9 +64,9 @@ test.describe("Watchlist live multi-person family sync", () => {
       await herbPage.getByLabel("Sync and devices").click()
       await herbPage.getByPlaceholder("Person name (e.g. Lynne)").fill("Lynne")
       await herbPage.getByRole("button", { name: "Invite person" }).click()
-      const linkLocator = herbPage.locator("code")
-      await expect(linkLocator).toContainText("#hsync=")
-      const inviteLink = (await linkLocator.textContent())!.trim()
+      const linkLocator = herbPage.getByLabel("Invitation link")
+      await expect(linkLocator).toHaveValue(/#hsync=/)
+      const inviteLink = await linkLocator.inputValue()
 
       // Lynne opens the invitation link in a separate browser context
       const lynnePage = await lynneContext.newPage()
@@ -102,4 +102,72 @@ test.describe("Watchlist live multi-person family sync", () => {
       await lynneContext.close()
     }
   })
+
+  test("adds a second device by scanning the QR code on the first", async ({ browser }) => {
+    test.skip(
+      !process.env.VITE_HSYNC_SERVER_URL,
+      "Set VITE_HSYNC_SERVER_URL (and VITE_HSYNC_SERVER_KEY) to run live Subduction sync.",
+    )
+
+    const laptopContext = await browser.newContext()
+    const phoneContext = await browser.newContext({ viewport: { width: 393, height: 659 } })
+
+    try {
+      const laptop = await laptopContext.newPage()
+      await mockFightClub(laptop)
+      await laptop.goto("/movies/550")
+      // Mark watched only appears once the item is saved.
+      await expect(async () => {
+        await laptop.getByLabel("Add to watchlist").click({ timeout: 1000 })
+        await expect(laptop.getByRole("button", { name: "Mark watched" })).toBeVisible()
+      }).toPass({ timeout: 30_000 })
+      await laptop.getByLabel("Sync and devices").click()
+      await laptop.getByRole("button", { name: "Create device link" }).click()
+      const code = await laptop.getByRole("img", { name: /QR code/ }).screenshot()
+
+      const phone = await phoneContext.newPage()
+      await mockFightClub(phone)
+      await pointCameraAt(phone, code)
+      await phone.goto("/movies/watchlist")
+      await expect(phone.getByText("Your watchlist is empty")).toBeVisible({ timeout: 30_000 })
+      await phone.getByLabel("Sync and devices").click()
+      await phone.getByRole("button", { name: "Scan code" }).click()
+
+      await expect(phone.getByText("Device enrolled and synced.")).toBeVisible({ timeout: 30_000 })
+      await phone.getByRole("button", { name: "Close" }).click()
+      await expect(phone.getByText("Fight Club").first()).toBeVisible({ timeout: 30_000 })
+    } finally {
+      await laptopContext.close()
+      await phoneContext.close()
+    }
+  })
 })
+
+/** Replace a page's camera with one looking at a picture. */
+async function pointCameraAt(
+  /** Page whose camera to replace, before it loads. */
+  page: Page,
+  /** PNG the camera sees. */
+  picture: Buffer,
+) {
+  await page.addInitScript(
+    async source => {
+      const image = new Image()
+      image.src = source
+      const canvas = document.createElement("canvas")
+      canvas.width = 1280
+      canvas.height = 720
+      const context = canvas.getContext("2d")!
+      const draw = () => {
+        context.fillStyle = "gray"
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        context.drawImage(image, 390, 110, 500, 500)
+      }
+      setInterval(draw, 50)
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: { getUserMedia: async () => canvas.captureStream(20) },
+      })
+    },
+    `data:image/png;base64,${picture.toString("base64")}`,
+  )
+}

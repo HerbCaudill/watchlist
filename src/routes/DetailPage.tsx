@@ -75,10 +75,15 @@ export function DetailPage() {
     }
   }
 
-  /** Navigate back to the list view for the current media type. */
+  /** Go back to the page this was opened from, or to the watchlist if it was opened directly. */
   const handleClose = () => {
+    // React Router gives the first page of a visit the key "default".
+    if (location.key !== "default") {
+      navigate(-1)
+      return
+    }
     const urlMediaType = mediaType === "movie" ? "movies" : "tv"
-    navigate(`/${urlMediaType}/discover`)
+    navigate(`/${urlMediaType}/watchlist`, { replace: true })
   }
 
   if (isLoading || !item) {

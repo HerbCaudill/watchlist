@@ -10,7 +10,7 @@ export function MediaCard({ item, onAction, isOnWatchlist = false }: Props) {
     <div className="group relative flex flex-col">
       {/* Poster with score overlay */}
       <div className="relative">
-        <PosterImage src={item.posterUrl} alt={item.title} size="md" />
+        <PosterImage src={item.posterUrl} alt={item.title} size="full" />
 
         {item.normalizedScore != null && (
           <div className="absolute bottom-1.5 left-1.5">
@@ -39,7 +39,7 @@ export function MediaCard({ item, onAction, isOnWatchlist = false }: Props) {
       </div>
 
       {/* Text info */}
-      <div className="mt-1.5 w-32">
+      <div className="mt-1.5">
         <p className="line-clamp-2 text-sm leading-tight font-medium">{item.title}</p>
         {item.year != null && <p className="text-muted-foreground mt-0.5 text-xs">{item.year}</p>}
       </div>

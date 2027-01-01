@@ -158,8 +158,13 @@ async function mockApis(page: Page) {
     await route.fulfill({ json: mockTmdbMovieDetailResponse })
   })
 
+  // Mock TMDB external IDs endpoint. Registered last so it wins over the movie detail route.
+  await page.route("**/api.themoviedb.org/3/**/external_ids**", async route => {
+    await route.fulfill({ json: { id: 550, imdb_id: "tt0137523" } })
+  })
+
   // Mock OMDB
-  await page.route("**/omdbapi.com/**", async route => {
+  await page.route("**/www.omdbapi.com/**", async route => {
     await route.fulfill({ json: mockOmdbResponse })
   })
 }
@@ -497,6 +502,68 @@ test.describe("add to watchlist", () => {
     // Open Sync & devices dialog and mint a one-time device link
     await page.getByLabel("Sync and devices").click()
     await page.getByRole("button", { name: "Create device link" }).click()
-    await expect(page.locator("code")).toContainText("#hsync=")
+    await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible()
+    await expect(page.getByLabel("Invitation link")).toHaveValue(/#hsync=/)
   })
 })
+
+test.describe("scrolling on a phone", () => {
+  test.use({ viewport: { width: 393, height: 659 } })
+
+  test("keeps the header and tabs in place and returns to the same spot", async ({ page }) => {
+    await page.goto("/movies/watchlist")
+    await page.getByLabel("Sync and devices").click()
+    await expect(page.getByText(/Signed in as/)).toBeVisible({ timeout: 30000 })
+    await page.locator("input[type=file]").setInputFiles(watchlistExport(30))
+    await expect(page.getByText("Imported 30 items.")).toBeVisible()
+    await page.getByRole("button", { name: "Close" }).click()
+
+    // Three to a row
+    const [first, third, fourth] = await Promise.all(
+      ["Movie 1", "Movie 3", "Movie 4"].map(title =>
+        page
+          .getByRole("article")
+          .filter({ hasText: new RegExp(`${title}$`) })
+          .boundingBox(),
+      ),
+    )
+    expect(third!.y).toBe(first!.y)
+    expect(fourth!.y).toBeGreaterThan(first!.y)
+
+    const search = page.getByPlaceholder("Search movies & TV shows...")
+    const tabs = page.getByRole("tablist")
+    const before = [await search.boundingBox(), await tabs.boundingBox()]
+
+    await page.getByText("Movie 1", { exact: true }).hover()
+    await page.mouse.wheel(0, 1300)
+    const last = page.getByText("Movie 22", { exact: true })
+    await expect(last).toBeInViewport()
+    await expect(page.getByText("Movie 1", { exact: true })).not.toBeInViewport()
+    expect([await search.boundingBox(), await tabs.boundingBox()]).toEqual(before)
+
+    // Opening an item starts at its top, and closing it returns to the same place in the list.
+    const position = await last.boundingBox()
+    await last.click()
+    await page.getByLabel("Back").click()
+    await expect(last).toBeInViewport()
+    expect(await last.boundingBox()).toEqual(position)
+  })
+})
+
+/** Build a watchlist export file with some movies, newest first. */
+function watchlistExport(
+  /** How many movies. */
+  count: number,
+) {
+  const items = Array.from({ length: count }, (_, i) => ({
+    tmdbId: i + 1,
+    title: `Movie ${i + 1}`,
+    mediaType: "movie",
+    addedAt: new Date(Date.UTC(2027, 0, 1) - i * 1000).toISOString(),
+  }))
+  return {
+    name: "watchlist.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ items })),
+  }
+}

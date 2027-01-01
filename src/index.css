@@ -121,6 +121,18 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    /* The page itself never scrolls; the content area inside the app shell does. */
+    @apply h-full overflow-hidden overscroll-none;
+  }
+  html {
+    /* Scrolling only: no pinch zoom, which Safari allows whatever the viewport tag says. */
+    touch-action: pan-x pan-y;
+  }
+  #root {
+    @apply fixed inset-0 overflow-hidden;
+  }
   body {
     @apply text-foreground bg-[#660000];
   }

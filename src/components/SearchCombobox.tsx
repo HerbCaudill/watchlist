@@ -128,7 +128,7 @@ export function SearchCombobox({
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           placeholder="Search movies & TV shows..."
           className={cx(
-            "border-input bg-background h-10 w-full rounded-md border py-2 pl-10 text-sm",
+            "border-input bg-background h-10 w-full rounded-md border py-2 pl-10 text-base sm:text-sm",
             "placeholder:text-muted-foreground focus-visible:outline-none",
             query ? "pr-10" : "pr-3",
           )}

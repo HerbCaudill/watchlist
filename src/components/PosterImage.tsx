@@ -7,12 +7,14 @@ export function PosterImage({ src, alt, size = "md" }: Props) {
     sm: "w-20",
     md: "w-32",
     lg: "w-48",
+    full: "w-full",
   }
 
   const iconSizes = {
     sm: 24,
     md: 36,
     lg: 48,
+    full: 36,
   }
 
   return (
@@ -37,6 +39,6 @@ type Props = {
   src?: string
   /** Alt text for the image, or accessible label for the placeholder. */
   alt: string
-  /** Display size of the poster. */
-  size?: "sm" | "md" | "lg"
+  /** Display size of the poster. `full` fills the width of its container. */
+  size?: "sm" | "md" | "lg" | "full"
 }

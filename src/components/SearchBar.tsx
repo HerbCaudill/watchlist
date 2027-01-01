@@ -24,7 +24,7 @@ export function SearchBar({ value, onChange, onSubmit, onClear }: Props) {
         onKeyDown={handleKeyDown}
         placeholder="Search movies & TV shows..."
         className={cx(
-          "border-input bg-background h-10 w-full rounded-md border py-2 pl-10 text-sm",
+          "border-input bg-background h-10 w-full rounded-md border py-2 pl-10 text-base sm:text-sm",
           "placeholder:text-muted-foreground",
           "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
           onClear && value ? "pr-10" : "pr-3",

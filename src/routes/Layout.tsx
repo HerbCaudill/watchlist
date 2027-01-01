@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell"
 import { SearchCombobox } from "@/components/SearchCombobox"
 import { SyncDialog } from "@/components/SyncDialog"
 import { useDebounce } from "@/hooks/useDebounce"
+import { useScrollMemory } from "@/hooks/useScrollMemory"
 import { useSearch } from "@/hooks/useSearch"
 import { useWatchlist } from "@/hooks/useWatchlist"
 import { watchlistItemToMediaItem } from "@/lib/watchlistItemToMediaItem"
@@ -24,10 +25,11 @@ export function Layout() {
   const pathSegments = location.pathname.split("/")
   const lastSegment = pathSegments[2] ?? "watchlist"
   const isDetailView = lastSegment !== "discover" && lastSegment !== "watchlist"
-  const activeTab: Tab = lastSegment === "watchlist" ? "watchlist" : "discover"
+  const activeTab: Tab = lastSegment === "discover" ? "discover" : "watchlist"
 
   const { query, setQuery, search, movieResults, tvResults, isLoading, clear } = useSearch()
   const watchlist = useWatchlist()
+  const contentScroll = useScrollMemory()
 
   /** Debounced query for triggering search after the user stops typing. */
   const debouncedQuery = useDebounce(query, 300)
@@ -104,6 +106,8 @@ export function Layout() {
         showTabs={!isDetailView}
         mediaType={mediaType}
         onMediaTypeChange={handleMediaTypeChange}
+        contentRef={contentScroll.ref}
+        onContentScroll={contentScroll.onScroll}
       >
         <Outlet
           context={

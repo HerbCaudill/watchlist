@@ -42,6 +42,7 @@ function ToggleButton({
     <button
       type="button"
       role="button"
+      aria-label={label}
       aria-pressed={isActive}
       onClick={() => {
         if (!isActive) onClick()
