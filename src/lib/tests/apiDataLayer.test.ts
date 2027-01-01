@@ -59,6 +59,18 @@ describe("Effect data layer", () => {
     )
   })
 
+  it("ignores whitespace around an API key", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ Ratings: [], imdbRating: "N/A", imdbVotes: "N/A" }),
+    } as Response)
+
+    await Effect.runPromise(fetchOmdbDataEffect("tt0903747", "omdb-key\n"))
+
+    expect(fetch).toHaveBeenCalledWith("https://www.omdbapi.com/?apikey=omdb-key&i=tt0903747")
+  })
+
   it("looks up OMDB ratings by IMDb ID", async () => {
     vi.mocked(fetch).mockResolvedValue({
       ok: true,

@@ -10,7 +10,8 @@ export function getRequiredApiKey(
   /** The service name to include in error messages. */
   serviceName: string,
 ) {
-  const key = explicitKey ?? defaultKey
+  // A key pasted into a hosting dashboard can pick up a trailing newline, which the APIs reject.
+  const key = (explicitKey ?? defaultKey)?.trim()
   return key
     ? Effect.succeed(key)
     : Effect.fail<ApiError>({ _tag: "ConfigError", message: `Missing ${serviceName} API key` })
