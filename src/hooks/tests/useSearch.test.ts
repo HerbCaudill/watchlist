@@ -88,12 +88,7 @@ describe("useSearch", () => {
   })
 
   it("sets isLoading to true when search starts", async () => {
-    vi.mocked(searchTmdb).mockImplementation(
-      () => new Promise(resolve => setTimeout(() => resolve([bareMovie]), 100)),
-    )
-    vi.mocked(enrichMediaItem).mockImplementation(
-      () => new Promise(resolve => setTimeout(() => resolve(enrichedMovie), 200)),
-    )
+    vi.mocked(searchTmdb).mockReturnValue(new Promise(() => {}))
 
     const { result } = renderHook(() => useSearch())
 

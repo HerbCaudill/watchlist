@@ -97,6 +97,14 @@ The family's services and country (Spain) are in `src/lib/constants.ts`. The str
 
 `SyncDialog` shows an invitation link as a QR code and can scan one with the camera (the `qr` package does both). An iPhone's home screen app and Safari keep separate data, so each is its own device. Scanning with the Camera app enrolls Safari; the installed app has to use its own scanner. hsync keeps links under 450 characters so the code stays easy to scan.
 
+### The `watchlist` command
+
+`bin/watchlist.mjs` lets agents read and change the watchlist from a machine enrolled with `hsync join`, through that machine's hsync peer. Vite runs it from source, so it uses the same `.env` and needs no build, but it does need hsync's `dist` to be built. Its code is in `src/cli/`, which has its own `tsconfig.cli.json` because it runs in Node, and `src/cli/help.txt` documents it.
+
+The rules for changing saved titles are in `createWatchlistActions`, which the app and the command share. Put new rules there, not in `useWatchlist` or the command.
+
+The command is installed by the dotfiles repository, whose `watchlist` skill tells agents how to use it. Update the skill when the command changes.
+
 ## Environment variables
 
 API keys are loaded via Vite's `import.meta.env`:

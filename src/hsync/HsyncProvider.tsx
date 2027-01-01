@@ -7,6 +7,7 @@ import {
   type SyncServerConfig,
 } from "@herbcaudill/hsync/browser"
 import { importDxosWatchlist, type ImportDxosWatchlistResult } from "@/lib/importDxosWatchlist"
+import { resolvePersonKey } from "@/lib/resolvePersonKey"
 import { WatchlistItem } from "@/schema/WatchlistItem"
 
 const IDENTITY_STORAGE_KEY = "hsync:watchlist:identity:v1"
@@ -65,16 +66,6 @@ function loadSavedState(): { identity: IdentityConfig; dbName: string } | undefi
 /** Persist IdentityConfig and its IndexedDB database name to localStorage. */
 function saveState(identity: IdentityConfig, dbName: string): void {
   localStorage.setItem(IDENTITY_STORAGE_KEY, JSON.stringify({ identity, dbName }))
-}
-
-/** Derive a readable key for per-person watched/rating maps. */
-export function resolvePersonKey(
-  /** Enrolled device identity. */
-  identity: IdentityConfig | null,
-): string {
-  const name = identity?.personName?.trim().toLowerCase()
-  if (name) return name
-  return identity?.personalGroupId ?? "me"
 }
 
 /** Open the family watchlist collection on an initialized HsyncClient. */

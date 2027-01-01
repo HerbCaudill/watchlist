@@ -2,6 +2,9 @@
   "name": "watchlist",
   "version": "0.0.0",
   "private": true,
+  "bin": {
+    "watchlist": "./bin/watchlist.mjs"
+  },
   "type": "module",
   "scripts": {
     "dev": "localhost-dev pnpm dev:app",

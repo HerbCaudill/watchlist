@@ -1,0 +1,22 @@
+watchlist - read and change the family's watchlist of movies and TV shows
+
+  watchlist list [--type movie|tv] [--watched | --unwatched] [--person <name>] [--all]
+  watchlist search <words> [--type movie|tv]
+  watchlist add <id>
+  watchlist remove <id>
+  watchlist watched <id> [--person <name>]
+  watchlist unwatched <id> [--person <name>]
+  watchlist rate <id> <1-5|none> [--person <name>]
+
+An <id> is a media type and a TMDB ID, such as movie-329865. Get it from `search` or `list`.
+
+--person is whose watched state or rating to use, such as herb or lynne. Without it, that's the
+person this machine is enrolled as.
+
+`list` shows what's on the watchlist, newest first. --all adds titles that aren't on it but that
+someone has watched. Rating a title marks it watched. Removing a title keeps who has watched it.
+
+Output is JSON: { freshness, result }. `freshness` is "up-to-date" if this machine has everything
+the sync server has, or "unconfirmed" if it couldn't check, such as when it's offline. After a
+change, `result` is what's now saved for the title, or null if nothing is. Errors go to stderr with
+exit code 1.
