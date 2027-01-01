@@ -397,9 +397,10 @@ test.describe("rejecting titles", () => {
     const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
     await expect(fightClub).toBeVisible({ timeout: 30000 })
 
-    await fightClub.hover()
-    await fightClub.getByRole("button", { name: "Not interested" }).click()
-    await expect(page.getByRole("status")).toContainText("Won’t suggest Fight Club again")
+    await fightClub.click()
+    await page.getByRole("button", { name: "Not interested" }).click()
+    await page.getByLabel("Back").click()
+    await expect(matrix).toBeVisible()
     await expect(fightClub).not.toBeVisible()
 
     await page.reload()
@@ -581,22 +582,16 @@ test.describe("add to watchlist", () => {
     await expect(fightClub).toBeVisible()
   })
 
-  test("marking a Discover title watched hides it for good, unless undone", async ({ page }) => {
+  test("marking a Discover title watched keeps it off Discover for good", async ({ page }) => {
     await page.goto("/movies/discover")
     const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
     const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
     await expect(fightClub).toBeVisible({ timeout: 30000 })
 
-    await fightClub.hover()
-    await fightClub.getByRole("button", { name: "Mark watched" }).click()
-    await expect(fightClub).not.toBeVisible()
+    await fightClub.click()
+    await page.getByRole("button", { name: "Mark watched" }).click()
+    await page.getByLabel("Back").click()
     await expect(matrix).toBeVisible()
-
-    await page.getByRole("button", { name: "Undo" }).click()
-    await expect(fightClub).toBeVisible()
-
-    await fightClub.hover()
-    await fightClub.getByRole("button", { name: "Mark watched" }).click()
     await expect(fightClub).not.toBeVisible()
 
     await page.reload()

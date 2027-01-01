@@ -16,8 +16,6 @@ const drama = { id: 18, name: "Drama" }
 const navigate = vi.fn()
 const add = vi.fn()
 const remove = vi.fn()
-const setWatched = vi.fn()
-const setNotInterested = vi.fn()
 
 let discovered: MediaItem[]
 let watchedIds: Set<string>
@@ -37,8 +35,6 @@ vi.mock("react-router", async () => {
       watchlist: {
         add,
         remove,
-        setWatched,
-        setNotInterested,
         watchedIds,
         notInterestedIds,
         isLoading: isWatchlistLoading,
@@ -93,31 +89,6 @@ describe("DiscoverPage", () => {
 
     await user.click(screen.getByRole("article"))
     expect(navigate).toHaveBeenCalledWith("/movies/550", { state: { item: movieFixture } })
-  })
-
-  it("marks a title watched and offers to undo it", async () => {
-    const user = userEvent.setup()
-    render(<DiscoverPage />)
-
-    await user.click(screen.getByRole("button", { name: "Mark watched" }))
-    expect(setWatched).toHaveBeenLastCalledWith(movieFixture, true)
-    expect(navigate).not.toHaveBeenCalled()
-
-    await user.click(screen.getByRole("button", { name: "Undo" }))
-    expect(setWatched).toHaveBeenLastCalledWith(movieFixture, false)
-    expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument()
-  })
-
-  it("rejects a title and offers to undo it", async () => {
-    const user = userEvent.setup()
-    render(<DiscoverPage />)
-
-    await user.click(screen.getByRole("button", { name: "Not interested" }))
-    expect(setNotInterested).toHaveBeenLastCalledWith(movieFixture, true)
-    expect(navigate).not.toHaveBeenCalled()
-
-    await user.click(screen.getByRole("button", { name: "Undo" }))
-    expect(setNotInterested).toHaveBeenLastCalledWith(movieFixture, false)
   })
 
   it("leaves out titles that are watched, rejected, or on the watchlist", () => {

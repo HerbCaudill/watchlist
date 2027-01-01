@@ -11,8 +11,8 @@ export function DiscoverPage() {
   const navigate = useNavigate()
   const { mediaType, filterSlot, watchlist, watchlistIds } = useOutletContext<LayoutContext>()
   const { items, isLoading, error } = useDiscover(mediaType)
-  const [lastAction, setLastAction] = useState<Action | null>(null)
-  const clearLastAction = useCallback(() => setLastAction(null), [])
+  const [lastAdded, setLastAdded] = useState<MediaItem | null>(null)
+  const clearLastAdded = useCallback(() => setLastAdded(null), [])
 
   const newItems = items.filter(
     item =>
@@ -35,50 +35,24 @@ export function DiscoverPage() {
         emptyMessage={items.length > 0 ? "Nothing new here right now" : undefined}
         onAction={item => {
           void watchlist.add(item)
-          setLastAction({ kind: "added", item })
-        }}
-        onMarkWatched={item => {
-          void watchlist.setWatched(item, true)
-          setLastAction({ kind: "watched", item })
-        }}
-        onNotInterested={item => {
-          void watchlist.setNotInterested(item, true)
-          setLastAction({ kind: "rejected", item })
+          setLastAdded(item)
         }}
         onSelect={item => {
           const urlMediaType = item.mediaType === "movie" ? "movies" : "tv"
           navigate(`/${urlMediaType}/${item.tmdbId}`, { state: { item } })
         }}
       />
-      {lastAction && (
+      {lastAdded && (
         <UndoToast
-          key={`${lastAction.kind}-${lastAction.item.id}`}
-          message={MESSAGES[lastAction.kind](lastAction.item.title)}
+          key={lastAdded.id}
+          message={`Added ${lastAdded.title} to your watchlist`}
           onUndo={() => {
-            const { kind, item } = lastAction
-            if (kind === "added") void watchlist.remove(item)
-            else if (kind === "watched") void watchlist.setWatched(item, false)
-            else void watchlist.setNotInterested(item, false)
-            clearLastAction()
+            void watchlist.remove(lastAdded)
+            clearLastAdded()
           }}
-          onExpire={clearLastAction}
+          onExpire={clearLastAdded}
         />
       )}
     </>
   )
-}
-
-/** What to say after each kind of action. */
-const MESSAGES: Record<Action["kind"], (title: string) => string> = {
-  added: title => `Added ${title} to your watchlist`,
-  watched: title => `Marked ${title} as watched`,
-  rejected: title => `Won’t suggest ${title} again`,
-}
-
-/** Something that took a title out of Discover. */
-type Action = {
-  /** What was done. */
-  kind: "added" | "watched" | "rejected"
-  /** The title it was done to. */
-  item: MediaItem
 }
