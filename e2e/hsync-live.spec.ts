@@ -36,7 +36,7 @@ async function mockFightClub(page: Page) {
 }
 
 test.describe("Watchlist live multi-person family sync", () => {
-  test("invites another person via #hsync=... and syncs shared items with independent per-person ratings", async ({
+  test("invites another person via #hsync=... and syncs shared items with independent per-person watched state", async ({
     browser,
   }) => {
     test.skip(
@@ -55,10 +55,9 @@ test.describe("Watchlist live multi-person family sync", () => {
         timeout: 30_000,
       })
 
-      // Herb adds Fight Club and rates it 5/5
+      // Herb adds Fight Club and marks it watched
       await herbPage.getByLabel("Add to watchlist").click()
       await herbPage.getByRole("button", { name: "Mark watched" }).click()
-      await herbPage.getByRole("button", { name: "Rate 5 out of 5" }).click()
 
       // Herb invites Lynne into the family group
       await herbPage.getByLabel("Sync and devices").click()
@@ -83,9 +82,8 @@ test.describe("Watchlist live multi-person family sync", () => {
         timeout: 30_000,
       })
 
-      // Lynne marks watched and rates 4/5
+      // Lynne marks it watched
       await lynnePage.getByRole("button", { name: "Mark watched" }).click()
-      await lynnePage.getByRole("button", { name: "Rate 4 out of 5" }).click()
       await expect(lynnePage.getByRole("button", { name: "Watched" })).toHaveAttribute(
         "aria-pressed",
         "true",

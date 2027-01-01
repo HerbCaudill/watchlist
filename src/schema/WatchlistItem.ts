@@ -1,6 +1,6 @@
 import { Schema } from "effect"
 
-/** Per-person watched and personal rating state for a watchlist item. */
+/** One person's watched and rejected state for a watchlist item. */
 export const PersonWatchState = Schema.Struct({
   /** Whether this person has watched the title. */
   watched: Schema.Boolean.pipe(
@@ -14,9 +14,11 @@ export const PersonWatchState = Schema.Struct({
     ),
   ),
 
-  /** Personal rating on a 1-5 scale. */
+  /** No longer used. Saved fields can't be removed, and a device on an older version may still write it. */
   rating: Schema.optionalKey(
-    Schema.Finite.pipe(Schema.annotate({ description: "Personal rating on a 1-5 scale" })),
+    Schema.Finite.pipe(
+      Schema.annotate({ description: "No longer used: personal rating on a 1-5 scale" }),
+    ),
   ),
 
   /** Whether this person has rejected the title, so that it isn't suggested to them. */
@@ -79,21 +81,21 @@ export const WatchlistItem = Schema.Struct({
     }),
   ),
 
-  /** False for a title kept only because someone has watched, rated, or rejected it. */
+  /** False for a title kept only because someone has watched or rejected it. */
   onWatchlist: Schema.optionalKey(
     Schema.Boolean.pipe(
       Schema.annotate({
         description:
-          "False for a title that isn't on the watchlist and is kept only because someone has watched, rated, or rejected it. If missing, the title is on the watchlist.",
+          "False for a title that isn't on the watchlist and is kept only because someone has watched or rejected it. If missing, the title is on the watchlist.",
       }),
     ),
   ),
 
-  /** Per-person watched and rating state keyed by normalized person name or personal group ID. */
+  /** Per-person watched and rejected state keyed by normalized person name or personal group ID. */
   byPerson: Schema.optionalKey(
     Schema.Record(Schema.String, PersonWatchState).pipe(
       Schema.annotate({
-        description: "Per-person watched and rating state keyed by person (e.g. herb, lynne)",
+        description: "Per-person watched and rejected state keyed by person (e.g. herb, lynne)",
       }),
     ),
   ),

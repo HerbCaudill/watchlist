@@ -35,7 +35,7 @@ export interface MediaItem {
   normalizedScore?: number | null
   /** YouTube video key for the trailer, if available. */
   trailerKey?: string | null
-  /** Per-person watched and rating state when synced in the family watchlist. */
+  /** Per-person watched and rejected state when synced in the family watchlist. */
   byPerson?: Record<string, PersonWatchState>
 }
 

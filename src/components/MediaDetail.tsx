@@ -5,8 +5,6 @@ import {
   IconEye,
   IconMinus,
   IconPlus,
-  IconStar,
-  IconStarFilled,
   IconX,
 } from "@tabler/icons-react"
 import { CastList } from "@/components/CastList"
@@ -30,7 +28,6 @@ export function MediaDetail({
   currentPersonKey,
   byPerson,
   onToggleWatched,
-  onRate,
   onToggleNotInterested,
   onAction,
   onClose,
@@ -121,8 +118,8 @@ export function MediaDetail({
           {/* Where to watch */}
           {services && <StreamingInfo services={services} />}
 
-          {/* Per-person watched & rating controls */}
-          {(onToggleWatched || onRate || canReject) && (
+          {/* Who has watched it, and controls for the current person */}
+          {(onToggleWatched || canReject) && (
             <div className="border-border flex flex-wrap items-center gap-3 border-y py-2.5 text-sm">
               {onToggleWatched && (
                 <button
@@ -139,25 +136,6 @@ export function MediaDetail({
                   {myState?.watched ? <IconCheck size={14} /> : <IconEye size={14} />}
                   {myState?.watched ? "Watched" : "Mark watched"}
                 </button>
-              )}
-
-              {onRate && (
-                <div className="flex items-center gap-0.5" role="group" aria-label="Your rating">
-                  {[1, 2, 3, 4, 5].map(star => {
-                    const filled = (myState?.rating ?? 0) >= star
-                    return (
-                      <button
-                        key={star}
-                        type="button"
-                        aria-label={`Rate ${star} out of 5`}
-                        onClick={() => onRate(myState?.rating === star ? undefined : star)}
-                        className="p-0.5 text-amber-500 transition-transform hover:scale-110"
-                      >
-                        {filled ? <IconStarFilled size={16} /> : <IconStar size={16} />}
-                      </button>
-                    )
-                  })}
-                </div>
               )}
 
               {canReject && (
@@ -183,7 +161,6 @@ export function MediaDetail({
                   className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs capitalize"
                 >
                   {person}: {state.watched ? "watched" : "unwatched"}
-                  {state.rating != null ? ` · ${state.rating}/5` : ""}
                 </span>
               ))}
             </div>
@@ -253,12 +230,10 @@ type Props = {
   isOnWatchlist?: boolean
   /** Normalized key of the current person (e.g. "herb", "lynne"). */
   currentPersonKey?: string
-  /** Per-person watched and rating map for this title. */
+  /** Each person's watched state for this title. */
   byPerson?: Record<string, PersonWatchState>
   /** Callback when the current person toggles watched state. */
   onToggleWatched?: (watched: boolean) => void
-  /** Callback when the current person sets or clears their 1-5 rating. */
-  onRate?: (rating: number | undefined) => void
   /** Callback when the current person rejects the title or changes their mind. Button is hidden when not provided. */
   onToggleNotInterested?: (notInterested: boolean) => void
   /** Callback when the action button is clicked. Button is hidden when not provided. */

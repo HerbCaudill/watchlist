@@ -57,7 +57,7 @@ The app follows a phased implementation plan:
 1. **Presentational components** — Storybook-driven, each in `src/components/`
 2. **Data layer** — Effect-returning API functions in `src/lib/` with typed `ApiError` failures, retry for transient network/5xx errors, and Effect Schema decoders in `src/schema/`
 3. **API services** — Promise compatibility wrappers for TMDB search/detail/discover, OMDB enrichment, and trailer lookup in `src/lib/`
-4. **hsync integration** — `WatchlistItem` Effect Schema (`audience: "family"` with per-person watched/rating state), `HsyncProvider`, and `SyncDialog`
+4. **hsync integration** — `WatchlistItem` Effect Schema (`audience: "family"` with per-person watched state), `HsyncProvider`, and `SyncDialog`
 5. **Wire together** — Hooks (`useSearch`, `useWatchlist`) connecting data to UI
 
 Key types are in `src/types.ts`. Fixtures for stories/tests go in `src/lib/fixtures.ts`.
@@ -88,7 +88,7 @@ A title's score is the average of Rotten Tomatoes critics, Metacritic, and IMDb.
 
 ### Watched and rejected titles, and Discover
 
-The `watchlist.items` collection also keeps titles someone has watched, rated, or rejected that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has done any of those. Rejecting a title (`notInterested`) only hides it from that person's Discover. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` and `notInterestedIds` for what the current person has watched or rejected.
+The `watchlist.items` collection also keeps titles someone has watched or rejected that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has done either. Rejecting a title (`notInterested`) only hides it from that person's Discover. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` and `notInterestedIds` for what the current person has watched or rejected.
 
 Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist, or watched or rejected by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one. When a title's lookup fails, usually because that limit ran out, its last known ratings are used. A title that has none is left out, and looked up again on the next load.
 

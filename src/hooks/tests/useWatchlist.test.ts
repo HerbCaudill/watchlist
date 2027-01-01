@@ -99,7 +99,7 @@ describe("useWatchlist", () => {
     expect(result.current.isOnWatchlist(movieFixture)).toBe(false)
   })
 
-  it("records watched and rating state independently per person", async () => {
+  it("records watched state independently per person", async () => {
     const { result } = renderHook(() => useWatchlist())
 
     act(() => {
@@ -109,16 +109,14 @@ describe("useWatchlist", () => {
 
     await act(async () => {
       await result.current.setWatched(movieFixture, true, "herb")
-      await result.current.setRating(movieFixture, 5, "herb")
-      await result.current.setRating(movieFixture, 4, "lynne")
+      await result.current.setWatched(movieFixture, true, "lynne")
+      await result.current.setWatched(movieFixture, false, "lynne")
     })
 
     await waitFor(() => {
       const item = result.current.getItem(movieFixture)
       expect(item?.byPerson?.herb?.watched).toBe(true)
-      expect(item?.byPerson?.herb?.rating).toBe(5)
-      expect(item?.byPerson?.lynne?.watched).toBe(true)
-      expect(item?.byPerson?.lynne?.rating).toBe(4)
+      expect(item?.byPerson?.lynne?.watched).toBe(false)
     })
   })
 
@@ -171,20 +169,28 @@ describe("useWatchlist", () => {
     expect(result.current.getItem(movieFixture)).toBeUndefined()
   })
 
-  it("keeps a person's rating when they aren't interested in a title, and the other way around", async () => {
+  it("remembers that a person has watched a title when they aren't interested in it, and the other way around", async () => {
     const { result } = renderHook(() => useWatchlist())
     await waitFor(() => expect(result.current.isLoading).toBe(false))
 
     await act(async () => {
-      await result.current.setRating(movieFixture, 2)
+      await result.current.setWatched(movieFixture, true)
       await result.current.setNotInterested(movieFixture, true)
-      await result.current.setRating(movieFixture, 1)
+    })
+    await waitFor(() =>
+      expect(result.current.getItem(movieFixture)?.byPerson?.herb).toMatchObject({
+        watched: true,
+        notInterested: true,
+      }),
+    )
+
+    await act(async () => {
+      await result.current.setWatched(movieFixture, false)
     })
 
     await waitFor(() =>
       expect(result.current.getItem(movieFixture)?.byPerson?.herb).toMatchObject({
-        watched: true,
-        rating: 1,
+        watched: false,
         notInterested: true,
       }),
     )
@@ -195,7 +201,7 @@ describe("useWatchlist", () => {
 
     await act(async () => {
       await result.current.add(movieFixture)
-      await result.current.setRating(movieFixture, 5)
+      await result.current.setWatched(movieFixture, true)
       await result.current.remove(movieFixture)
     })
 
@@ -207,7 +213,7 @@ describe("useWatchlist", () => {
     })
 
     await waitFor(() => expect(result.current.items).toHaveLength(1))
-    expect(result.current.getItem(movieFixture)?.byPerson?.herb?.rating).toBe(5)
+    expect(result.current.getItem(movieFixture)?.byPerson?.herb?.watched).toBe(true)
   })
 
   it("tells a movie and a TV show with the same TMDB ID apart", async () => {

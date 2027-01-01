@@ -602,13 +602,13 @@ test.describe("add to watchlist", () => {
     await expect(page.getByText("Your watchlist is empty")).toBeVisible()
   })
 
-  test("persists per-person watched state and rating across reload and creates a device link", async ({
+  test("persists per-person watched state across reload and creates a device link", async ({
     page,
   }) => {
     await page.goto("/movies/550")
     await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
 
-    // Add to watchlist, mark watched, and rate 5/5
+    // Add to watchlist, and mark watched
     await page.getByLabel("Add to watchlist").click()
     const watchButton = page.getByRole("button", { name: "Mark watched" })
     await expect(watchButton).toBeVisible()
@@ -617,7 +617,6 @@ test.describe("add to watchlist", () => {
       "aria-pressed",
       "true",
     )
-    await page.getByRole("button", { name: "Rate 5 out of 5" }).click()
 
     // Reload and verify IndexedDB persistence via hsync
     await page.reload()

@@ -24,7 +24,7 @@ describe("WatchlistItem", () => {
       normalizedScore: 84,
       addedAt: "2025-01-15T12:00:00.000Z",
       byPerson: {
-        herb: { watched: true, watchedAt: "2025-01-20T20:00:00.000Z", rating: 5 },
+        herb: { watched: true, watchedAt: "2025-01-20T20:00:00.000Z" },
         lynne: { watched: false },
       },
     }
@@ -36,7 +36,6 @@ describe("WatchlistItem", () => {
     expect(decoded.mediaType).toBe("movie")
     expect(decoded.normalizedScore).toBe(84)
     expect(decoded.byPerson?.herb?.watched).toBe(true)
-    expect(decoded.byPerson?.herb?.rating).toBe(5)
     expect(decoded.byPerson?.lynne?.watched).toBe(false)
   })
 

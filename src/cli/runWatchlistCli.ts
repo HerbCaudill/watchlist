@@ -90,16 +90,6 @@ export async function runWatchlistCli(
       return readBack(id)
     }
 
-    case "rate": {
-      const [id = "", rating = ""] = rest
-      if (!/^([1-5]|none)$/.test(rating)) {
-        throw new Error("Give a rating from 1 to 5, or `none` to clear it.")
-      }
-      const title = await findTitle(id)
-      await actions.setRating(title, rating === "none" ? undefined : Number(rating), person)
-      return readBack(id)
-    }
-
     default:
       throw new Error(`Unknown command: ${command}. Run \`watchlist help\` to see them all.`)
   }
@@ -127,7 +117,7 @@ function parseMediaType(
 }
 
 const OPTIONS = {
-  /** Whose watched state or rating to read or change. */
+  /** Whose watched state to read or change. */
   person: { type: "string" },
   /** Only movies or only TV shows. */
   type: { type: "string" },

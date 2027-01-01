@@ -107,19 +107,6 @@ export function useWatchlist() {
     [actions, personKey],
   )
 
-  /** Set a person's 1-5 rating for a title (automatically marks watched when rating). */
-  const setRating = useCallback(
-    async (
-      /** The title to update. */
-      item: MediaItem,
-      /** Rating on a 1-5 scale, or undefined to clear the rating. */
-      rating: number | undefined,
-      /** Optional person key override; defaults to the current person. */
-      person: string = personKey,
-    ) => actions?.setRating(item, rating, person),
-    [actions, personKey],
-  )
-
   /** Set whether a person (defaults to the current device's person) has rejected a title. */
   const setNotInterested = useCallback(
     async (
@@ -144,7 +131,6 @@ export function useWatchlist() {
       isOnWatchlist,
       getItem,
       setWatched,
-      setRating,
       setNotInterested,
       currentPersonKey: personKey,
     }),
@@ -159,7 +145,6 @@ export function useWatchlist() {
       isOnWatchlist,
       getItem,
       setWatched,
-      setRating,
       setNotInterested,
       personKey,
     ],

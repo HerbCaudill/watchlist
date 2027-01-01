@@ -59,14 +59,15 @@ describe("runWatchlistCli", () => {
     expect(await run("list --unwatched")).toHaveLength(2)
   })
 
-  it("rates a title for one person without touching the other's rating", async () => {
+  it("marks a title unwatched for one person without touching the other's state", async () => {
     await run(`add ${MOVIE}`)
-    await run(`rate ${MOVIE} 5 --person lynne`)
-    await run(`rate ${MOVIE} 3`)
+    await run(`watched ${MOVIE} --person lynne`)
+    await run(`watched ${MOVIE}`)
+    await run(`unwatched ${MOVIE}`)
 
     expect(store.get(MOVIE)?.byPerson).toMatchObject({
-      herb: { watched: true, rating: 3 },
-      lynne: { watched: true, rating: 5 },
+      herb: { watched: false },
+      lynne: { watched: true },
     })
   })
 
@@ -101,8 +102,6 @@ describe("runWatchlistCli", () => {
     ["frobnicate", /Unknown command/],
     ["add Arrival", /movie-329865/],
     ["add movie-999999999", /404/],
-    [`rate ${MOVIE} 6`, /1 to 5/],
-    [`rate ${MOVIE}`, /1 to 5/],
     [`remove ${MOVIE}`, /isn't on the watchlist/],
     ["list --type film", /movie or tv/],
     ["list --persno lynne", /persno/],

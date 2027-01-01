@@ -93,7 +93,6 @@ export function DetailPage() {
       currentPersonKey={watchlist.currentPersonKey}
       byPerson={watchlist.getItem(item)?.byPerson}
       onToggleWatched={watched => void watchlist.setWatched(item, watched)}
-      onRate={rating => void watchlist.setRating(item, rating)}
       onToggleNotInterested={notInterested => void watchlist.setNotInterested(item, notInterested)}
       onAction={handleToggleWatchlist}
       onClose={handleClose}

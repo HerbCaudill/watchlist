@@ -79,25 +79,6 @@ export function createWatchlistActions(
         ...(watched ? { watchedAt: watchedAt ?? new Date().toISOString() } : {}),
       })),
 
-    /** Set a person's 1-5 rating for a title, which also marks it watched. */
-    setRating: (
-      /** The title to update. */
-      item: MediaItem,
-      /** The rating, or undefined to clear it. */
-      rating: number | undefined,
-      /** Key of the person. */
-      person: string,
-    ) =>
-      updatePerson(item, person, ({ watchedAt, rating: _, ...previous }) => {
-        const watched = rating !== undefined || previous.watched
-        return {
-          ...previous,
-          watched,
-          ...(watched ? { watchedAt: watchedAt ?? new Date().toISOString() } : {}),
-          ...(rating !== undefined ? { rating } : {}),
-        }
-      }),
-
     /** Set whether a person has rejected a title, so that it isn't suggested to them. */
     setNotInterested: (
       /** The title to update. */
@@ -114,14 +95,12 @@ export function createWatchlistActions(
   }
 }
 
-/** Whether anyone has watched, rated, or rejected a title. */
+/** Whether anyone has watched or rejected a title. */
 function hasHistory(
   /** The title's per-person state. */
   byPerson: WatchlistItem["byPerson"],
 ) {
-  return Object.values(byPerson ?? {}).some(
-    state => state.watched || state.rating !== undefined || state.notInterested,
-  )
+  return Object.values(byPerson ?? {}).some(state => state.watched || state.notInterested)
 }
 
 /** Where titles are saved, by record ID. */

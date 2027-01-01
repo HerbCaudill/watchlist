@@ -1,4 +1,4 @@
-/** Derive a readable key for per-person watched/rating maps. */
+/** Derive a readable key for per-person watched state. */
 export function resolvePersonKey(
   /** Enrolled device identity. */
   identity: { personName?: string; personalGroupId?: string } | null,

@@ -75,7 +75,7 @@ async function openWatchlistCollection(client: HsyncClient): Promise<Collection<
     appDescription: "Movies and TV shows to watch together",
     name: "items",
     description:
-      "Shared family watchlist with per-person watched and rating state, plus watched and rejected titles that aren't on the list (onWatchlist: false)",
+      "Shared family watchlist with per-person watched state, plus watched and rejected titles that aren't on the list (onWatchlist: false)",
     audience: "family",
     storage: "inline",
     schema: WatchlistItem,
