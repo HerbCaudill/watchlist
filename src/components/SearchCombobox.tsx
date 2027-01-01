@@ -116,7 +116,7 @@ export function SearchCombobox({
       {/* Search input */}
       <div className="relative flex items-center">
         <IconSearch
-          className="text-muted-foreground pointer-events-none absolute left-3 size-5"
+          className="text-muted-foreground pointer-events-none absolute left-2.5 size-4"
           stroke={1.5}
         />
         <CommandPrimitive.Input
@@ -128,7 +128,7 @@ export function SearchCombobox({
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           placeholder="Search movies & TV shows..."
           className={cx(
-            "border-input bg-background h-10 w-full rounded-md border py-2 pl-10 text-base sm:text-sm",
+            "border-input bg-background h-8 w-full rounded-md border pl-8 text-base sm:text-sm",
             "placeholder:text-muted-foreground focus-visible:outline-none",
             query ? "pr-10" : "pr-3",
           )}

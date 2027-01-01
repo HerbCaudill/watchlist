@@ -87,7 +87,7 @@ export function Layout() {
               const urlMediaType = item.mediaType === "movie" ? "movies" : "tv"
               navigate(`/${urlMediaType}/${item.tmdbId}`, { state: { item } })
             }}
-            onAdd={item => watchlist.add(item)}
+            onAdd={item => void watchlist.add(item)}
             onClear={handleSearchClear}
           />
         }
@@ -96,7 +96,7 @@ export function Layout() {
             type="button"
             aria-label="Sync and devices"
             onClick={() => setSyncOpen(true)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           >
             <IconDevices size={18} />
           </button>
