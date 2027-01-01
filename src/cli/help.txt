@@ -14,7 +14,8 @@ An <id> is a media type and a TMDB ID, such as movie-329865. Get it from `search
 person this machine is enrolled as.
 
 `list` shows what's on the watchlist, newest first. --all adds titles that aren't on it but that
-someone has watched. Rating a title marks it watched. Removing a title keeps who has watched it.
+someone has watched, or has rejected in the app (notInterested). Rating a title marks it watched.
+Removing a title keeps who has watched it.
 
 Output is JSON: { freshness, result }. `freshness` is "up-to-date" if this machine has everything
 the sync server has, or "unconfirmed" if it couldn't check, such as when it's offline. After a

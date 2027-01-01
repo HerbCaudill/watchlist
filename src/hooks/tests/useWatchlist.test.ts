@@ -152,6 +152,44 @@ describe("useWatchlist", () => {
     await waitFor(() => expect(result.current.watchedIds).toEqual(new Set([tvShowFixture.id])))
   })
 
+  it("remembers a title the current person isn't interested in, without putting it on the watchlist", async () => {
+    const { result } = renderHook(() => useWatchlist())
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    await act(async () => {
+      await result.current.setNotInterested(movieFixture, true)
+      await result.current.setNotInterested(tvShowFixture, true, "lynne")
+    })
+    await waitFor(() => expect(result.current.notInterestedIds).toEqual(new Set([movieFixture.id])))
+    expect(result.current.items).toEqual([])
+    expect(result.current.watchedIds).toEqual(new Set())
+
+    await act(async () => {
+      await result.current.setNotInterested(movieFixture, false)
+    })
+    await waitFor(() => expect(result.current.notInterestedIds).toEqual(new Set()))
+    expect(result.current.getItem(movieFixture)).toBeUndefined()
+  })
+
+  it("keeps a person's rating when they aren't interested in a title, and the other way around", async () => {
+    const { result } = renderHook(() => useWatchlist())
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    await act(async () => {
+      await result.current.setRating(movieFixture, 2)
+      await result.current.setNotInterested(movieFixture, true)
+      await result.current.setRating(movieFixture, 1)
+    })
+
+    await waitFor(() =>
+      expect(result.current.getItem(movieFixture)?.byPerson?.herb).toMatchObject({
+        watched: true,
+        rating: 1,
+        notInterested: true,
+      }),
+    )
+  })
+
   it("keeps watched state when a title leaves the watchlist and comes back", async () => {
     const { result } = renderHook(() => useWatchlist())
 

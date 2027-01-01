@@ -53,6 +53,16 @@ export const OnWatchlist: Story = {
   },
 }
 
+/** Card on Discover, where a title can also be marked watched or rejected. */
+export const Discover: Story = {
+  args: {
+    item: movieFixture,
+    onAction: () => {},
+    onMarkWatched: () => {},
+    onNotInterested: () => {},
+  },
+}
+
 /** Card for a title on two of our streaming services. */
 export const Streaming: Story = {
   args: { item: movieFixture, services: [netflixFixture, hboFixture], onAction: () => {} },

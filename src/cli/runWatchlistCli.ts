@@ -131,7 +131,7 @@ const OPTIONS = {
   person: { type: "string" },
   /** Only movies or only TV shows. */
   type: { type: "string" },
-  /** Include titles that aren't on the watchlist but that someone has watched. */
+  /** Include titles that aren't on the watchlist but that someone has watched or rejected. */
   all: { type: "boolean" },
   /** Only titles the person has watched. */
   watched: { type: "boolean" },

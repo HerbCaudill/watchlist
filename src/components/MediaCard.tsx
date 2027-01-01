@@ -1,4 +1,4 @@
-import { IconEyeCheck, IconMinus, IconPlus } from "@tabler/icons-react"
+import { IconEyeCheck, IconMinus, IconPlus, IconX } from "@tabler/icons-react"
 import { PosterImage } from "@/components/PosterImage"
 import { ScoreBadge } from "@/components/ScoreBadge"
 import { ServiceLogo } from "@/components/ServiceLogo"
@@ -12,14 +12,15 @@ export function MediaCard({
   services = [],
   onAction,
   onMarkWatched,
+  onNotInterested,
   isOnWatchlist = false,
 }: Props) {
   const buttonClasses = cx(
-    "absolute top-1.5 flex h-7 w-7 items-center justify-center rounded-full",
+    "absolute flex h-7 w-7 items-center justify-center rounded-full",
     "text-white shadow-md transition-opacity",
     "opacity-0 group-hover:opacity-100 focus:opacity-100",
     // Touch screens can't hover, so there the buttons have to be visible all the time.
-    onMarkWatched && "pointer-coarse:opacity-100",
+    (onMarkWatched || onNotInterested) && "pointer-coarse:opacity-100",
   )
 
   return (
@@ -44,7 +45,7 @@ export function MediaCard({
             onClick={() => onAction(item)}
             className={cx(
               buttonClasses,
-              "right-1.5",
+              "top-1.5 right-1.5",
               isOnWatchlist ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700",
             )}
           >
@@ -61,9 +62,21 @@ export function MediaCard({
             aria-label="Mark watched"
             title="Mark watched"
             onClick={() => onMarkWatched(item)}
-            className={cx(buttonClasses, "left-1.5 bg-neutral-800 hover:bg-neutral-950")}
+            className={cx(buttonClasses, "top-1.5 left-1.5 bg-neutral-800 hover:bg-neutral-950")}
           >
             <IconEyeCheck size={16} stroke={2} />
+          </button>
+        )}
+
+        {/* Below the add button, because three in a row would be too close together on a phone. */}
+        {onNotInterested && (
+          <button
+            aria-label="Not interested"
+            title="Not interested"
+            onClick={() => onNotInterested(item)}
+            className={cx(buttonClasses, "top-11 right-1.5 bg-neutral-800 hover:bg-neutral-950")}
+          >
+            <IconX size={16} stroke={2.5} />
           </button>
         )}
       </div>
@@ -87,6 +100,8 @@ type Props = {
   onAction?: (item: MediaItem) => void
   /** Callback when the "Mark watched" button is clicked. Button is hidden when not provided. */
   onMarkWatched?: (item: MediaItem) => void
+  /** Callback when the "Not interested" button is clicked. Button is hidden when not provided. */
+  onNotInterested?: (item: MediaItem) => void
   /** Whether this item is already on the user's watchlist. Controls the action button icon. */
   isOnWatchlist?: boolean
 }

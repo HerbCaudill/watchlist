@@ -18,6 +18,15 @@ export const PersonWatchState = Schema.Struct({
   rating: Schema.optionalKey(
     Schema.Finite.pipe(Schema.annotate({ description: "Personal rating on a 1-5 scale" })),
   ),
+
+  /** Whether this person has rejected the title, so that it isn't suggested to them. */
+  notInterested: Schema.optionalKey(
+    Schema.Boolean.pipe(
+      Schema.annotate({
+        description: "Whether this person has rejected the title, so that it isn't suggested",
+      }),
+    ),
+  ),
 }).pipe(Schema.annotate({ title: "PersonWatchState", description: "Per-person watch status" }))
 
 export type PersonWatchState = typeof PersonWatchState.Type
@@ -70,12 +79,12 @@ export const WatchlistItem = Schema.Struct({
     }),
   ),
 
-  /** False for a title kept only because someone has watched or rated it. */
+  /** False for a title kept only because someone has watched, rated, or rejected it. */
   onWatchlist: Schema.optionalKey(
     Schema.Boolean.pipe(
       Schema.annotate({
         description:
-          "False for a title that isn't on the watchlist and is kept only because someone has watched or rated it. If missing, the title is on the watchlist.",
+          "False for a title that isn't on the watchlist and is kept only because someone has watched, rated, or rejected it. If missing, the title is on the watchlist.",
       }),
     ),
   ),
@@ -92,7 +101,7 @@ export const WatchlistItem = Schema.Struct({
   Schema.annotate({
     title: "WatchlistItem",
     description:
-      "A movie or TV show that is on the shared family watchlist, or that someone has watched",
+      "A movie or TV show that is on the shared family watchlist, or that someone has watched or rejected",
   }),
 )
 

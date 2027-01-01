@@ -84,11 +84,11 @@ OMDB ratings are looked up by the IMDb ID that TMDB gives for a title, never by 
 
 A title's score is the average of Rotten Tomatoes critics, Metacritic, and IMDb. TMDB's own user rating isn't used, because it put a lot of bad titles at the top of Discover. If only one of them has a score, it's averaged with a typical score of 70, so that a few lukewarm reviews can't put a title at the top of Discover. Scores are recalculated when a title is read from the cache, so changing the formula only needs a new `DISCOVER_LIST_CACHE_VERSION`, not new OMDB requests. Scores saved in the watchlist stay as they were when the title was added.
 
-### Watched titles and Discover
+### Watched and rejected titles, and Discover
 
-The `watchlist.items` collection also keeps titles someone has watched or rated that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has watched or rated it. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` for what the current person has watched.
+The `watchlist.items` collection also keeps titles someone has watched, rated, or rejected that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has done any of those. Rejecting a title (`notInterested`) only hides it from that person's Discover. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` and `notInterestedIds` for what the current person has watched or rejected.
 
-Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist or watched by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one. When a title's lookup fails, usually because that limit ran out, its last known ratings are used. A title that has none is left out, and looked up again on the next load.
+Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist, or watched or rejected by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one. When a title's lookup fails, usually because that limit ran out, its last known ratings are used. A title that has none is left out, and looked up again on the next load.
 
 Discover shows the last list it had right away, however old, and replaces it once a new one is ready. A list with failed lookups is saved too, but already expired, so it's shown next time while the missing titles are looked up. `useTitleInfo` does the same with each title's genres and services, so that filters don't have to wait either.
 

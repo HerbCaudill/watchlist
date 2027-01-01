@@ -392,6 +392,34 @@ test.describe("search flow", () => {
   })
 })
 
+test.describe("rejecting titles", () => {
+  test("keeps a rejected title off Discover until it's wanted again", async ({ page }) => {
+    await mockApis(page)
+    await page.goto("/movies/discover")
+    const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
+    const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
+    await expect(fightClub).toBeVisible({ timeout: 30000 })
+
+    await fightClub.hover()
+    await fightClub.getByRole("button", { name: "Not interested" }).click()
+    await expect(page.getByRole("status")).toContainText("Won’t suggest Fight Club again")
+    await expect(fightClub).not.toBeVisible()
+
+    await page.reload()
+    await expect(matrix).toBeVisible({ timeout: 30000 })
+    await expect(fightClub).not.toBeVisible()
+
+    await page.goto("/movies/550")
+    const reject = page.getByRole("button", { name: "Not interested" })
+    await expect(reject).toHaveAttribute("aria-pressed", "true", { timeout: 30000 })
+    await reject.click()
+    await expect(reject).toHaveAttribute("aria-pressed", "false")
+
+    await page.goto("/movies/discover")
+    await expect(fightClub).toBeVisible({ timeout: 30000 })
+  })
+})
+
 test.describe("Discover filters", () => {
   test("filters by genre, and keeps the filter when coming back from a title", async ({ page }) => {
     await mockApis(page)

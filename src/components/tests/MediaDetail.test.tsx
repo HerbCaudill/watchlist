@@ -44,6 +44,31 @@ describe("MediaDetail", () => {
     expect(screen.queryByText(movieFixture.overview!)).not.toBeInTheDocument()
   })
 
+  it("lets the current person reject a title, or change their mind", async () => {
+    const user = userEvent.setup()
+    const onToggleNotInterested = vi.fn()
+    const props = { item: movieFixture, currentPersonKey: "herb", onToggleNotInterested }
+    const { rerender } = render(<MediaDetail {...props} />)
+
+    await user.click(screen.getByRole("button", { name: "Not interested", pressed: false }))
+    expect(onToggleNotInterested).toHaveBeenLastCalledWith(true)
+
+    rerender(
+      <MediaDetail {...props} byPerson={{ herb: { watched: false, notInterested: true } }} />,
+    )
+    await user.click(screen.getByRole("button", { name: "Not interested", pressed: true }))
+    expect(onToggleNotInterested).toHaveBeenLastCalledWith(false)
+  })
+
+  it("offers to reject only titles that Discover could still suggest", () => {
+    const props = { item: movieFixture, currentPersonKey: "herb", onToggleNotInterested: () => {} }
+    const { rerender } = render(<MediaDetail {...props} isOnWatchlist />)
+    expect(screen.queryByRole("button", { name: "Not interested" })).not.toBeInTheDocument()
+
+    rerender(<MediaDetail {...props} byPerson={{ herb: { watched: true } }} />)
+    expect(screen.queryByRole("button", { name: "Not interested" })).not.toBeInTheDocument()
+  })
+
   it("links to a Google search for the title", () => {
     const { rerender } = render(<MediaDetail item={movieFixture} />)
     const search = () =>

@@ -7,6 +7,7 @@ import {
   IconPlus,
   IconStar,
   IconStarFilled,
+  IconX,
 } from "@tabler/icons-react"
 import { CastList } from "@/components/CastList"
 import { PosterImage } from "@/components/PosterImage"
@@ -30,6 +31,7 @@ export function MediaDetail({
   byPerson,
   onToggleWatched,
   onRate,
+  onToggleNotInterested,
   onAction,
   onClose,
 }: Props) {
@@ -38,6 +40,9 @@ export function MediaDetail({
   const otherPeople = Object.entries(effectiveByPerson).filter(
     ([person]) => person !== currentPersonKey,
   )
+
+  // Discover leaves out titles that are watched or on the watchlist anyway.
+  const canReject = onToggleNotInterested && !isOnWatchlist && !myState?.watched
 
   const facts = [
     item.year,
@@ -117,7 +122,7 @@ export function MediaDetail({
           {services && <StreamingInfo services={services} />}
 
           {/* Per-person watched & rating controls */}
-          {(onToggleWatched || onRate) && (
+          {(onToggleWatched || onRate || canReject) && (
             <div className="border-border flex flex-wrap items-center gap-3 border-y py-2.5 text-sm">
               {onToggleWatched && (
                 <button
@@ -153,6 +158,23 @@ export function MediaDetail({
                     )
                   })}
                 </div>
+              )}
+
+              {canReject && (
+                <button
+                  type="button"
+                  aria-pressed={Boolean(myState?.notInterested)}
+                  onClick={() => onToggleNotInterested(!myState?.notInterested)}
+                  className={cx(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    myState?.notInterested
+                      ? "border-neutral-800 bg-neutral-800 text-white"
+                      : "border-border text-muted-foreground hover:bg-muted",
+                  )}
+                >
+                  <IconX size={14} />
+                  Not interested
+                </button>
               )}
 
               {otherPeople.map(([person, state]) => (
@@ -237,6 +259,8 @@ type Props = {
   onToggleWatched?: (watched: boolean) => void
   /** Callback when the current person sets or clears their 1-5 rating. */
   onRate?: (rating: number | undefined) => void
+  /** Callback when the current person rejects the title or changes their mind. Button is hidden when not provided. */
+  onToggleNotInterested?: (notInterested: boolean) => void
   /** Callback when the action button is clicked. Button is hidden when not provided. */
   onAction?: (item: MediaItem) => void
   /** Callback when the back button is clicked. Button is hidden when not provided. */

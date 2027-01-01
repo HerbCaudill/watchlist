@@ -6,8 +6,8 @@ import type { MediaItem } from "@/types"
 
 /**
  * Hook for managing the shared family watchlist via `@herbcaudill/hsync`.
- * Provides reactive access to items plus add, remove, and per-person watched/rating updates.
- * A title someone has watched is remembered whether or not it's on the watchlist.
+ * Provides reactive access to items plus add, remove, and per-person updates.
+ * A title someone has watched or rejected is remembered whether or not it's on the watchlist.
  */
 export function useWatchlist() {
   const { collection, personKey, status } = useHsync()
@@ -52,6 +52,15 @@ export function useWatchlist() {
     [records, personKey],
   )
 
+  /** IDs of every title the current person has rejected. */
+  const notInterestedIds = useMemo(
+    () =>
+      new Set(
+        (records ?? []).filter(record => record.byPerson?.[personKey]?.notInterested).map(recordId),
+      ),
+    [records, personKey],
+  )
+
   const actions = useMemo(
     () => (collection ? createWatchlistActions(collection) : undefined),
     [collection],
@@ -63,13 +72,13 @@ export function useWatchlist() {
     [actions],
   )
 
-  /** Take a title off the watchlist, remembering who has watched it. */
+  /** Take a title off the watchlist, remembering who has watched or rejected it. */
   const remove = useCallback(
     async (/** The title to remove */ item: TitleRef) => actions?.remove(item),
     [actions],
   )
 
-  /** Look up a title's record if it's on the watchlist or someone has watched it. */
+  /** Look up a title's record if it's on the watchlist or someone has watched or rejected it. */
   const getItem = useCallback(
     (/** The title to look up */ item: TitleRef) =>
       records?.find(record => recordId(record) === recordId(item)),
@@ -111,10 +120,24 @@ export function useWatchlist() {
     [actions, personKey],
   )
 
+  /** Set whether a person (defaults to the current device's person) has rejected a title. */
+  const setNotInterested = useCallback(
+    async (
+      /** The title to update. */
+      item: MediaItem,
+      /** Whether the person has rejected it. */
+      notInterested: boolean,
+      /** Optional person key override; defaults to the current person. */
+      person: string = personKey,
+    ) => actions?.setNotInterested(item, notInterested, person),
+    [actions, personKey],
+  )
+
   return useMemo(
     () => ({
       items,
       watchedIds,
+      notInterestedIds,
       isLoading: records === null && status !== "error",
       add,
       remove,
@@ -122,11 +145,13 @@ export function useWatchlist() {
       getItem,
       setWatched,
       setRating,
+      setNotInterested,
       currentPersonKey: personKey,
     }),
     [
       items,
       watchedIds,
+      notInterestedIds,
       records,
       status,
       add,
@@ -135,6 +160,7 @@ export function useWatchlist() {
       getItem,
       setWatched,
       setRating,
+      setNotInterested,
       personKey,
     ],
   )

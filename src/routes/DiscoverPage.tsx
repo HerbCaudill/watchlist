@@ -15,7 +15,10 @@ export function DiscoverPage() {
   const clearLastAction = useCallback(() => setLastAction(null), [])
 
   const newItems = items.filter(
-    item => !watchlistIds.has(item.id) && !watchlist.watchedIds.has(item.id),
+    item =>
+      !watchlistIds.has(item.id) &&
+      !watchlist.watchedIds.has(item.id) &&
+      !watchlist.notInterestedIds.has(item.id),
   )
 
   return (
@@ -38,6 +41,10 @@ export function DiscoverPage() {
           void watchlist.setWatched(item, true)
           setLastAction({ kind: "watched", item })
         }}
+        onNotInterested={item => {
+          void watchlist.setNotInterested(item, true)
+          setLastAction({ kind: "rejected", item })
+        }}
         onSelect={item => {
           const urlMediaType = item.mediaType === "movie" ? "movies" : "tv"
           navigate(`/${urlMediaType}/${item.tmdbId}`, { state: { item } })
@@ -46,14 +53,12 @@ export function DiscoverPage() {
       {lastAction && (
         <UndoToast
           key={`${lastAction.kind}-${lastAction.item.id}`}
-          message={
-            lastAction.kind === "added"
-              ? `Added ${lastAction.item.title} to your watchlist`
-              : `Marked ${lastAction.item.title} as watched`
-          }
+          message={MESSAGES[lastAction.kind](lastAction.item.title)}
           onUndo={() => {
-            if (lastAction.kind === "added") void watchlist.remove(lastAction.item)
-            else void watchlist.setWatched(lastAction.item, false)
+            const { kind, item } = lastAction
+            if (kind === "added") void watchlist.remove(item)
+            else if (kind === "watched") void watchlist.setWatched(item, false)
+            else void watchlist.setNotInterested(item, false)
             clearLastAction()
           }}
           onExpire={clearLastAction}
@@ -63,10 +68,17 @@ export function DiscoverPage() {
   )
 }
 
+/** What to say after each kind of action. */
+const MESSAGES: Record<Action["kind"], (title: string) => string> = {
+  added: title => `Added ${title} to your watchlist`,
+  watched: title => `Marked ${title} as watched`,
+  rejected: title => `Won’t suggest ${title} again`,
+}
+
 /** Something that took a title out of Discover. */
 type Action = {
   /** What was done. */
-  kind: "added" | "watched"
+  kind: "added" | "watched" | "rejected"
   /** The title it was done to. */
   item: MediaItem
 }

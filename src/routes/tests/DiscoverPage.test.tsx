@@ -1,7 +1,13 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { movieFixture, netflixFixture, noRatingsFixture, tvShowFixture } from "@/lib/fixtures"
+import {
+  movieFixture,
+  netflixFixture,
+  noPosterFixture,
+  noRatingsFixture,
+  tvShowFixture,
+} from "@/lib/fixtures"
 import type { MediaItem, TitleInfo } from "@/types"
 
 const comedy = { id: 35, name: "Comedy" }
@@ -11,9 +17,11 @@ const navigate = vi.fn()
 const add = vi.fn()
 const remove = vi.fn()
 const setWatched = vi.fn()
+const setNotInterested = vi.fn()
 
 let discovered: MediaItem[]
 let watchedIds: Set<string>
+let notInterestedIds: Set<string>
 let watchlistIds: Set<string>
 let isWatchlistLoading: boolean
 let info: Map<string, TitleInfo>
@@ -26,7 +34,15 @@ vi.mock("react-router", async () => {
     useNavigate: () => navigate,
     useOutletContext: () => ({
       mediaType: "movie",
-      watchlist: { add, remove, setWatched, watchedIds, isLoading: isWatchlistLoading },
+      watchlist: {
+        add,
+        remove,
+        setWatched,
+        setNotInterested,
+        watchedIds,
+        notInterestedIds,
+        isLoading: isWatchlistLoading,
+      },
       watchlistMediaItems: [],
       watchlistIds,
       filterSlot: document.body,
@@ -49,6 +65,7 @@ describe("DiscoverPage", () => {
     vi.clearAllMocks()
     discovered = [movieFixture]
     watchedIds = new Set()
+    notInterestedIds = new Set()
     watchlistIds = new Set()
     isWatchlistLoading = false
     isInfoLoading = false
@@ -91,8 +108,21 @@ describe("DiscoverPage", () => {
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument()
   })
 
-  it("leaves out titles that are watched or on the watchlist", () => {
-    discovered = [movieFixture, tvShowFixture, noRatingsFixture]
+  it("rejects a title and offers to undo it", async () => {
+    const user = userEvent.setup()
+    render(<DiscoverPage />)
+
+    await user.click(screen.getByRole("button", { name: "Not interested" }))
+    expect(setNotInterested).toHaveBeenLastCalledWith(movieFixture, true)
+    expect(navigate).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole("button", { name: "Undo" }))
+    expect(setNotInterested).toHaveBeenLastCalledWith(movieFixture, false)
+  })
+
+  it("leaves out titles that are watched, rejected, or on the watchlist", () => {
+    discovered = [movieFixture, tvShowFixture, noRatingsFixture, noPosterFixture]
+    notInterestedIds = new Set([noPosterFixture.id])
     watchedIds = new Set([movieFixture.id])
     watchlistIds = new Set([tvShowFixture.id])
 

@@ -8,8 +8,8 @@ import type { MediaItem } from "@/types"
 
 /**
  * Create the changes that can be made to the family's saved titles. The app and the `watchlist`
- * command both make theirs through these, so a title someone has watched is remembered whether or
- * not it's on the watchlist.
+ * command both make theirs through these, so a title someone has watched or rejected is
+ * remembered whether or not it's on the watchlist.
  */
 export function createWatchlistActions(
   /** Where titles are saved. */
@@ -22,11 +22,14 @@ export function createWatchlistActions(
     /** Key of the person whose state changes. */
     person: string,
     /** Get the person's new state from their previous one. */
-    update: (previous: PersonWatchState | undefined) => PersonWatchState,
+    update: (previous: PersonWatchState) => PersonWatchState,
   ) => {
     const id = watchlistRecordId(item.mediaType, item.tmdbId)
     const existing = await collection.get(id)
-    const byPerson = { ...existing?.byPerson, [person]: update(existing?.byPerson?.[person]) }
+    const byPerson = {
+      ...existing?.byPerson,
+      [person]: update(existing?.byPerson?.[person] ?? { watched: false }),
+    }
 
     if (existing && (existing.onWatchlist !== false || hasHistory(byPerson))) {
       await collection.patch(id, { byPerson })
@@ -52,7 +55,7 @@ export function createWatchlistActions(
       }
     },
 
-    /** Take a title off the watchlist, remembering who has watched it. */
+    /** Take a title off the watchlist, remembering who has watched or rejected it. */
     remove: async (/** The title to remove. */ item: TitleRef) => {
       const id = watchlistRecordId(item.mediaType, item.tmdbId)
       const existing = await collection.get(id)
@@ -70,10 +73,10 @@ export function createWatchlistActions(
       /** Key of the person. */
       person: string,
     ) =>
-      updatePerson(item, person, previous => ({
+      updatePerson(item, person, ({ watchedAt, ...previous }) => ({
+        ...previous,
         watched,
-        ...(watched ? { watchedAt: previous?.watchedAt ?? new Date().toISOString() } : {}),
-        ...(previous?.rating !== undefined ? { rating: previous.rating } : {}),
+        ...(watched ? { watchedAt: watchedAt ?? new Date().toISOString() } : {}),
       })),
 
     /** Set a person's 1-5 rating for a title, which also marks it watched. */
@@ -85,23 +88,40 @@ export function createWatchlistActions(
       /** Key of the person. */
       person: string,
     ) =>
-      updatePerson(item, person, previous => {
-        const watched = rating !== undefined || (previous?.watched ?? false)
+      updatePerson(item, person, ({ watchedAt, rating: _, ...previous }) => {
+        const watched = rating !== undefined || previous.watched
         return {
+          ...previous,
           watched,
-          ...(watched ? { watchedAt: previous?.watchedAt ?? new Date().toISOString() } : {}),
+          ...(watched ? { watchedAt: watchedAt ?? new Date().toISOString() } : {}),
           ...(rating !== undefined ? { rating } : {}),
         }
       }),
+
+    /** Set whether a person has rejected a title, so that it isn't suggested to them. */
+    setNotInterested: (
+      /** The title to update. */
+      item: MediaItem,
+      /** Whether the person has rejected it. */
+      notInterested: boolean,
+      /** Key of the person. */
+      person: string,
+    ) =>
+      updatePerson(item, person, ({ notInterested: _, ...previous }) => ({
+        ...previous,
+        ...(notInterested ? { notInterested } : {}),
+      })),
   }
 }
 
-/** Whether anyone has watched or rated a title. */
+/** Whether anyone has watched, rated, or rejected a title. */
 function hasHistory(
   /** The title's per-person state. */
   byPerson: WatchlistItem["byPerson"],
 ) {
-  return Object.values(byPerson ?? {}).some(state => state.watched || state.rating !== undefined)
+  return Object.values(byPerson ?? {}).some(
+    state => state.watched || state.rating !== undefined || state.notInterested,
+  )
 }
 
 /** Where titles are saved, by record ID. */
