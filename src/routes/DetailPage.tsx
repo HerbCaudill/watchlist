@@ -26,45 +26,35 @@ export function DetailPage() {
   const stateItem = (location.state as { item?: MediaItem } | null)?.item ?? null
 
   const [item, setItem] = useState<MediaItem | null>(stateItem)
-  const [isLoading, setIsLoading] = useState(!stateItem)
   const { info } = useTitleInfo(item ? [item] : [])
   const details = useTitleDetails({ mediaType, tmdbId })
 
-  /** Load item data from TMDB if not provided via router state (e.g. direct URL access). */
+  /** Load the title if it didn't come via router state, then look up its individual scores and trailer. */
   useEffect(() => {
-    if (stateItem) {
-      setItem(stateItem)
-      setIsLoading(false)
-      return
-    }
-
     let cancelled = false
+    setItem(stateItem)
 
     async function load() {
-      setIsLoading(true)
-      const fetched = await fetchTmdbDetails(tmdbId, mediaType)
-      if (cancelled || !fetched) {
-        if (!cancelled) setIsLoading(false)
-        return
-      }
-      setItem(fetched)
+      const loaded = stateItem ?? (await fetchTmdbDetails(tmdbId, mediaType))
+      if (cancelled || !loaded) return
+      setItem(loaded)
 
-      /** Enrich with OMDB ratings and trailer in the background. */
       try {
-        const enriched = await enrichMediaItem(fetched)
-        if (!cancelled) {
-          setItem(enriched)
-        }
+        // The watchlist only keeps a title's average, so even a title we were given may lack these.
+        const { ratings, normalizedScore, trailerKey } = await enrichMediaItem(loaded)
+        if (cancelled) return
+        setItem({
+          ...loaded,
+          ratings,
+          normalizedScore: normalizedScore ?? loaded.normalizedScore,
+          trailerKey,
+        })
       } catch {
-        // Keep the fetched TMDB item if enrichment fails.
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false)
-        }
+        // Keep what we have if the lookup fails.
       }
     }
 
-    load()
+    void load()
     return () => {
       cancelled = true
     }
@@ -87,7 +77,7 @@ export function DetailPage() {
     navigate(`/${urlMediaType}/watchlist`, { replace: true })
   }
 
-  if (isLoading || !item) {
+  if (!item) {
     return (
       <div className="text-muted-foreground flex items-center justify-center py-16">Loading...</div>
     )

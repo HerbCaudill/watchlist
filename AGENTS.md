@@ -104,6 +104,8 @@ The family's services and country (Spain) are in `src/lib/constants.ts`. The str
 
 `useTitleDetails` looks up what only the detail page shows: length or number of seasons, directors or creators, and the main cast. It's separate from `useTitleInfo` because credits are large and the grids look up 200 titles at once. A show's cast comes from TMDB's `aggregate_credits`, since plain `credits` only cover the latest season, and only seasons that have started are counted.
 
+The page shows each source's score beside the average. The watchlist only saves the average, so `DetailPage` looks up the individual scores and trailer of every title it opens, through the 30-day media item cache. If that fails, it shows the saved average alone.
+
 ### Invitations
 
 `SyncDialog` shows an invitation link as a QR code and can scan one with the camera (the `qr` package does both). An iPhone's home screen app and Safari keep separate data, so each is its own device. Scanning with the Camera app enrolls Safari; the installed app has to use its own scanner. hsync keeps links under 450 characters so the code stays easy to scan.

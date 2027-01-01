@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Outlet, Route, Routes } from "react-router"
 import { describe, expect, it, vi } from "vitest"
 import { movieFixture } from "@/lib/fixtures"
+import type { MediaItem } from "@/types"
 import { DetailPage } from "../DetailPage"
 
 vi.mock("@/lib/fetchTmdbDetails", () => ({ fetchTmdbDetails: async () => movieFixture }))
@@ -11,6 +12,14 @@ vi.mock("@/lib/enrichMediaItem", () => ({ enrichMediaItem: async () => movieFixt
 const detail = { pathname: "/movies/550", state: { item: movieFixture } }
 
 describe("DetailPage", () => {
+  it("looks up the individual scores of a title opened from the watchlist, which only keeps the average", async () => {
+    const item = { ...movieFixture, ratings: {} }
+    renderPage(["/movies/watchlist", { pathname: "/movies/550", state: { item } }])
+    expect(await screen.findByText("RT Critics")).toBeInTheDocument()
+    expect(screen.getByText("Metacritic")).toBeInTheDocument()
+    expect(screen.getByText("IMDb")).toBeInTheDocument()
+  })
+
   it("returns to the watchlist when opened from the watchlist", async () => {
     await openAndGoBack(["/movies/watchlist", detail])
     expect(screen.getByText("Watchlist tab")).toBeInTheDocument()
@@ -30,7 +39,16 @@ describe("DetailPage", () => {
 /** Render the detail page at the end of a browsing history, then press Back. */
 async function openAndGoBack(
   /** Pages visited, ending with the detail page. */
-  history: (string | typeof detail)[],
+  history: History,
+) {
+  renderPage(history)
+  await userEvent.click(await screen.findByRole("button", { name: "Back" }))
+}
+
+/** Render the detail page at the end of a browsing history. */
+function renderPage(
+  /** Pages visited, ending with the detail page. */
+  history: History,
 ) {
   const watchlist = { isOnWatchlist: () => true, getItem: () => undefined, currentPersonKey: "me" }
   render(
@@ -44,5 +62,7 @@ async function openAndGoBack(
       </Routes>
     </MemoryRouter>,
   )
-  await userEvent.click(await screen.findByRole("button", { name: "Back" }))
 }
+
+/** Pages visited, oldest first. */
+type History = (string | { pathname: string; state: { item: MediaItem } })[]
