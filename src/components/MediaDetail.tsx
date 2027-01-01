@@ -1,5 +1,6 @@
 import {
   IconArrowLeft,
+  IconBrandGoogle,
   IconCheck,
   IconEye,
   IconMinus,
@@ -12,6 +13,7 @@ import { PosterImage } from "@/components/PosterImage"
 import { RatingsBar } from "@/components/RatingsBar"
 import { ScoreBadge } from "@/components/ScoreBadge"
 import { StreamingInfo } from "@/components/StreamingInfo"
+import { buildGoogleSearchUrl } from "@/lib/buildGoogleSearchUrl"
 import { formatList } from "@/lib/formatList"
 import { cx } from "@/lib/utils"
 import type { PersonWatchState } from "@/schema/WatchlistItem"
@@ -169,6 +171,17 @@ export function MediaDetail({
           {item.overview && (
             <p className="text-muted-foreground max-w-prose text-sm">{item.overview}</p>
           )}
+
+          {/* Anything else there is to know */}
+          <a
+            href={buildGoogleSearchUrl(item)}
+            target="_blank"
+            rel="noreferrer"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 self-start py-1 text-sm font-medium transition-colors"
+          >
+            <IconBrandGoogle size={16} />
+            Search Google
+          </a>
         </div>
 
         {/* Trailer */}

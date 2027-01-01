@@ -44,6 +44,17 @@ describe("MediaDetail", () => {
     expect(screen.queryByText(movieFixture.overview!)).not.toBeInTheDocument()
   })
 
+  it("links to a Google search for the title", () => {
+    const { rerender } = render(<MediaDetail item={movieFixture} />)
+    const search = () =>
+      new URL(screen.getByRole<HTMLAnchorElement>("link", { name: /google/i }).href)
+    expect(search().origin).toBe("https://www.google.com")
+    expect(search().searchParams.get("q")).toBe("Fight Club 1999 movie")
+
+    rerender(<MediaDetail item={{ ...tvShowFixture, title: "Will & Grace", year: undefined }} />)
+    expect(search().searchParams.get("q")).toBe("Will & Grace TV show")
+  })
+
   it("renders the score badge when normalizedScore is present", () => {
     render(<MediaDetail item={movieFixture} />)
     expect(screen.getByText("82")).toBeInTheDocument()
