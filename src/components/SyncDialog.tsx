@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useHoldUpdates } from "@/components/useHoldUpdates"
 import { useHsync } from "@/hsync/HsyncProvider"
 
 /** Modal dialog for managing hsync device links, family invitations, and one-time DXOS import. */
@@ -48,6 +49,12 @@ function SyncDialogBody() {
   const [joinInput, setJoinInput] = useState("")
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
+
+  // An update reloads the page, which would lose the code on screen or interrupt joining.
+  useHoldUpdates(
+    busy || view.name !== "menu",
+    "Finish adding the device or person, then try again.",
+  )
 
   /** Run an action with the controls disabled, showing progress and any error. */
   const run = async (action: () => Promise<void>, progress: string | null = null) => {

@@ -116,10 +116,10 @@ test.describe("Watchlist live multi-person family sync", () => {
       const laptop = await laptopContext.newPage()
       await mockFightClub(laptop)
       await laptop.goto("/movies/550")
-      // Mark watched only appears once the item is saved.
+      // A click before hsync is ready does nothing, so try until the title is saved.
       await expect(async () => {
         await laptop.getByLabel("Add to watchlist").click({ timeout: 1000 })
-        await expect(laptop.getByRole("button", { name: "Mark watched" })).toBeVisible()
+        await expect(laptop.getByLabel("Remove from watchlist")).toBeVisible({ timeout: 1000 })
       }).toPass({ timeout: 30_000 })
       await laptop.getByLabel("Sync and devices").click()
       await laptop.getByRole("button", { name: "Create device link" }).click()

@@ -6,6 +6,8 @@ import {
   type IdentityConfig,
   type SyncServerConfig,
 } from "@herbcaudill/hsync/browser"
+import { useHoldUpdates } from "@/components/useHoldUpdates"
+import { holdUpdatesWhileSaving } from "@/hsync/holdUpdatesWhileSaving"
 import { importDxosWatchlist, type ImportDxosWatchlistResult } from "@/lib/importDxosWatchlist"
 import { resolvePersonKey } from "@/lib/resolvePersonKey"
 import { WatchlistItem } from "@/schema/WatchlistItem"
@@ -93,7 +95,10 @@ export function HsyncProvider({ children }: Props) {
   const clientRef = useRef<HsyncClient | null>(null)
 
   const applyClient = useCallback(async (nextClient: HsyncClient, nextIdentity: IdentityConfig) => {
-    const col = await openWatchlistCollection(nextClient)
+    const col = await openWatchlistCollection(nextClient).catch(async (err: unknown) => {
+      await nextClient.close().catch(() => {})
+      throw err
+    })
     const previous = clientRef.current
     clientRef.current = nextClient
     setClient(nextClient)
@@ -105,6 +110,13 @@ export function HsyncProvider({ children }: Props) {
       await previous.close().catch(() => {})
     }
   }, [])
+
+  // Reloading now could interrupt an invitation that only works once.
+  useHoldUpdates(status === "loading", "Watchlist is still starting. Try again in a moment.")
+
+  useEffect(() => {
+    if (client && collection) return holdUpdatesWhileSaving(collection, client.repo)
+  }, [client, collection])
 
   useEffect(() => {
     let cancelled = false

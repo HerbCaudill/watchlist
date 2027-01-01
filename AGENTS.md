@@ -19,6 +19,7 @@ pnpm test run             # Vitest single run (no watch)
 pnpm test:pw              # Playwright E2E tests (Chromium only)
 pnpm test:pw:headed       # Playwright in headed browser
 pnpm test:pw:ui           # Playwright UI mode
+pnpm test:pw:pwa          # Build, then check app updates with a real service worker
 pnpm test:all             # Full suite: typecheck + vitest + playwright
 pnpm typecheck            # TypeScript type checking only
 pnpm format               # oxfmt formatting
@@ -102,6 +103,12 @@ The family's services and country (Spain) are in `src/lib/constants.ts`. The str
 ### Invitations
 
 `SyncDialog` shows an invitation link as a QR code and can scan one with the camera (the `qr` package does both). An iPhone's home screen app and Safari keep separate data, so each is its own device. Scanning with the Camera app enrolls Safari; the installed app has to use its own scanner. hsync keeps links under 450 characters so the code stays easy to scan.
+
+### App updates
+
+`UpdateNotice` installs new versions when nobody is using the page: while it's hidden, or as it starts or returns after a long absence. Because that reloads the page, anything a reload would lose must call `useHoldUpdates` or add to `updateHolds`. Starting up, adding a device, and saving a change all do. `pnpm test:pw:pwa` checks updates with a real service worker.
+
+A device can still run an older version for a while. hsync lets it open the watchlist as long as newer versions only add optional fields to `WatchlistItem`.
 
 ### The `watchlist` command
 

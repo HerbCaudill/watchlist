@@ -2,6 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
 import "./index.css"
+import { UpdateNotice } from "@/components/UpdateNotice"
 import { HsyncProvider } from "@/hsync/HsyncProvider"
 import { DetailPage } from "@/routes/DetailPage"
 import { DiscoverPage } from "@/routes/DiscoverPage"
@@ -30,5 +31,6 @@ createRoot(document.getElementById("root")!).render(
     <HsyncProvider>
       <RouterProvider router={router} />
     </HsyncProvider>
+    <UpdateNotice />
   </StrictMode>,
 )
