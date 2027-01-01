@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from "react-router"
 import { MediaGrid } from "@/components/MediaGrid"
 import { UndoToast } from "@/components/UndoToast"
 import { useDiscover } from "@/hooks/useDiscover"
+import { useStreaming } from "@/hooks/useStreaming"
 import type { LayoutContext } from "@/routes/Layout"
 import type { MediaItem } from "@/types"
 
@@ -11,6 +12,8 @@ export function DiscoverPage() {
   const navigate = useNavigate()
   const { mediaType, watchlist, watchlistIds } = useOutletContext<LayoutContext>()
   const { items, isLoading, error } = useDiscover(mediaType)
+  // Look up every title, not just the new ones, so that hiding one doesn't start over.
+  const streaming = useStreaming(items)
   const [lastAction, setLastAction] = useState<Action | null>(null)
   const clearLastAction = useCallback(() => setLastAction(null), [])
 
@@ -23,6 +26,7 @@ export function DiscoverPage() {
       <MediaGrid
         items={newItems}
         watchlistIds={watchlistIds}
+        streaming={streaming}
         // Without the watchlist, titles that belong to it would show up and then vanish.
         isLoading={isLoading || watchlist.isLoading}
         error={error ? "Couldn’t load discover results" : null}

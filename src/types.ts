@@ -38,3 +38,16 @@ export interface MediaItem {
   /** Per-person watched and rating state when synced in the family watchlist. */
   byPerson?: Record<string, PersonWatchState>
 }
+
+/** A subscription service that streams a title. */
+export interface StreamingService {
+  /** TMDB's ID for the service. */
+  id: number
+  /** Display name. */
+  name: string
+  /** URL of the service's logo. */
+  logoUrl: string
+}
+
+/** The services that stream each title, by media item ID. Titles not looked up yet are missing. */
+export type StreamingByTitle = ReadonlyMap<string, StreamingService[]>

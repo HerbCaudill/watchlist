@@ -113,6 +113,24 @@ const mockTmdbTrailerResponse = {
 }
 
 /**
+ * Mock TMDB streaming availability response.
+ */
+const mockTmdbWatchProvidersResponse = {
+  id: 550,
+  results: {
+    ES: {
+      flatrate: [
+        {
+          provider_id: 8,
+          provider_name: "Netflix",
+          logo_path: "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+        },
+      ],
+    },
+  },
+}
+
+/**
  * Set up API route mocks on the page. Intercepts all external API calls
  * to TMDB and OMDB so that tests are deterministic and don't require API keys.
  */
@@ -161,6 +179,11 @@ async function mockApis(page: Page) {
   // Mock TMDB external IDs endpoint. Registered last so it wins over the movie detail route.
   await page.route("**/api.themoviedb.org/3/**/external_ids**", async route => {
     await route.fulfill({ json: { id: 550, imdb_id: "tt0137523" } })
+  })
+
+  // Mock TMDB streaming availability
+  await page.route("**/api.themoviedb.org/3/**/watch/providers**", async route => {
+    await route.fulfill({ json: mockTmdbWatchProvidersResponse })
   })
 
   // Mock OMDB
@@ -343,6 +366,18 @@ test.describe("search flow", () => {
     await searchInput.press("Enter")
 
     await expect(page.getByText("No results", { exact: true })).toBeVisible()
+  })
+})
+
+test.describe("streaming services", () => {
+  test("shows where a title is streaming on its card and its page", async ({ page }) => {
+    await mockApis(page)
+    await page.goto("/movies/discover")
+    const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
+    await expect(fightClub.getByRole("img", { name: "Netflix" })).toBeVisible({ timeout: 30000 })
+
+    await fightClub.click()
+    await expect(page.getByText("Netflix")).toBeVisible()
   })
 })
 

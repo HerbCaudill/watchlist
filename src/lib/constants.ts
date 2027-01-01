@@ -9,3 +9,21 @@ export const DISCOVER_LIST_CACHE_VERSION = 3
 
 /** The Discover list TTL in milliseconds. */
 export const DISCOVER_LIST_CACHE_TTL_MS = 24 * 60 * 60 * 1_000
+
+/** The country to look up streaming services in. */
+export const STREAMING_COUNTRY = "ES"
+
+/** The streaming services we subscribe to, by TMDB provider ID. Amazon's add-on channels have their own IDs and cost extra. */
+export const MY_STREAMING_SERVICES = [
+  { id: 8, name: "Netflix" },
+  { id: 119, name: "Prime Video" },
+  { id: 1899, name: "HBO Max" },
+  { id: 337, name: "Disney+" },
+  { id: 350, name: "Apple TV+" },
+]
+
+/** The current version of cached streaming services. */
+export const STREAMING_CACHE_VERSION = 1
+
+/** The streaming services TTL in milliseconds. Titles come and go, so it's short. */
+export const STREAMING_CACHE_TTL_MS = 24 * 60 * 60 * 1_000

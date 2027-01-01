@@ -1,10 +1,12 @@
+import { JustWatchCredit } from "@/components/JustWatchCredit"
 import { MediaCard } from "@/components/MediaCard"
-import type { MediaItem } from "@/types"
+import type { MediaItem, StreamingByTitle } from "@/types"
 
 /** Responsive grid of MediaCards with consistent loading, error, empty, action, and selection behavior. */
 export function MediaGrid({
   items,
   watchlistIds,
+  streaming,
   onAction,
   onMarkWatched,
   onSelect,
@@ -26,26 +28,34 @@ export function MediaGrid({
   }
 
   return (
-    <div className="grid grid-cols-3 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
-      {items.map(item => (
-        <div
-          key={item.id}
-          className={onSelect ? "cursor-pointer" : undefined}
-          onClick={event => {
-            if ((event.target as HTMLElement).closest("button")) return
-            onSelect?.(item)
-          }}
-          role="article"
-        >
-          <MediaCard
-            item={item}
-            isOnWatchlist={watchlistIds.has(item.id)}
-            onAction={onAction}
-            onMarkWatched={onMarkWatched}
-          />
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-3 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
+        {items.map(item => (
+          <div
+            key={item.id}
+            className={onSelect ? "cursor-pointer" : undefined}
+            onClick={event => {
+              if ((event.target as HTMLElement).closest("button")) return
+              onSelect?.(item)
+            }}
+            role="article"
+          >
+            <MediaCard
+              item={item}
+              services={streaming?.get(item.id)}
+              isOnWatchlist={watchlistIds.has(item.id)}
+              onAction={onAction}
+              onMarkWatched={onMarkWatched}
+            />
+          </div>
+        ))}
+      </div>
+      {streaming && (
+        <p className="mt-6 text-center">
+          <JustWatchCredit />
+        </p>
+      )}
+    </>
   )
 }
 
@@ -55,6 +65,8 @@ type Props = {
   items: MediaItem[]
   /** Set of media item IDs that are already on the user's watchlist. */
   watchlistIds: Set<string>
+  /** The services that stream each item. */
+  streaming?: StreamingByTitle
   /** Callback when the add/remove button is clicked on a card. */
   onAction?: (item: MediaItem) => void
   /** Callback when the "Mark watched" button is clicked on a card. The button is hidden when not provided. */

@@ -1,11 +1,19 @@
 import { IconEyeCheck, IconMinus, IconPlus } from "@tabler/icons-react"
 import { PosterImage } from "@/components/PosterImage"
 import { ScoreBadge } from "@/components/ScoreBadge"
+import { ServiceLogo } from "@/components/ServiceLogo"
+import { getMyServices } from "@/lib/getMyServices"
 import { cx } from "@/lib/utils"
-import type { MediaItem } from "@/types"
+import type { MediaItem, StreamingService } from "@/types"
 
-/** Card displaying a movie or TV show with poster, title, year, score badge, and action buttons. */
-export function MediaCard({ item, onAction, onMarkWatched, isOnWatchlist = false }: Props) {
+/** Card displaying a movie or TV show with poster, title, year, score badge, our services that stream it, and action buttons. */
+export function MediaCard({
+  item,
+  services = [],
+  onAction,
+  onMarkWatched,
+  isOnWatchlist = false,
+}: Props) {
   const buttonClasses = cx(
     "absolute top-1.5 flex h-7 w-7 items-center justify-center rounded-full",
     "text-white shadow-md transition-opacity",
@@ -25,6 +33,12 @@ export function MediaCard({ item, onAction, onMarkWatched, isOnWatchlist = false
             <ScoreBadge score={item.normalizedScore} size="sm" />
           </div>
         )}
+
+        <div className="absolute right-1.5 bottom-1.5 flex gap-1">
+          {getMyServices(services).map(service => (
+            <ServiceLogo key={service.id} service={service} />
+          ))}
+        </div>
 
         {onAction && (
           <button
@@ -69,6 +83,8 @@ export function MediaCard({ item, onAction, onMarkWatched, isOnWatchlist = false
 type Props = {
   /** The media item to display. */
   item: MediaItem
+  /** Every service that streams the item, if known. Only the ones we have are shown. */
+  services?: StreamingService[]
   /** Callback when the action button is clicked. Button is hidden when not provided. */
   onAction?: (item: MediaItem) => void
   /** Callback when the "Mark watched" button is clicked. Button is hidden when not provided. */

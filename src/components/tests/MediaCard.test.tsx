@@ -1,10 +1,22 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { movieFixture, noRatingsFixture, noPosterFixture } from "@/lib/fixtures"
+import {
+  movieFixture,
+  movistarFixture,
+  netflixFixture,
+  noPosterFixture,
+  noRatingsFixture,
+} from "@/lib/fixtures"
 import { MediaCard } from "../MediaCard"
 
 describe("MediaCard", () => {
+  it("shows which of our services stream it", () => {
+    render(<MediaCard item={movieFixture} services={[movistarFixture, netflixFixture]} />)
+    expect(screen.getByRole("img", { name: "Netflix" })).toBeInTheDocument()
+    expect(screen.queryByRole("img", { name: /Movistar/ })).not.toBeInTheDocument()
+  })
+
   it("renders the title", () => {
     render(<MediaCard item={movieFixture} />)
     expect(screen.getByText("Fight Club")).toBeInTheDocument()

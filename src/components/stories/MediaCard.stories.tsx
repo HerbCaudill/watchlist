@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import {
+  hboFixture,
   movieFixture,
+  netflixFixture,
   tvShowFixture,
   noPosterFixture,
   noRatingsFixture,
@@ -49,6 +51,11 @@ export const OnWatchlist: Story = {
     isOnWatchlist: true,
     onAction: () => {},
   },
+}
+
+/** Card for a title on two of our streaming services. */
+export const Streaming: Story = {
+  args: { item: movieFixture, services: [netflixFixture, hboFixture], onAction: () => {} },
 }
 
 /** Card that can also be marked watched, as on Discover. */

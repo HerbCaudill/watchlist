@@ -1,4 +1,4 @@
-import type { MediaItem } from "@/types"
+import type { MediaItem, StreamingService } from "@/types"
 
 /** A typical movie with full ratings and metadata. */
 export const movieFixture: MediaItem = {
@@ -117,3 +117,24 @@ export const fixtures: MediaItem[] = [
   longTitleFixture,
   longTitleTvFixture,
 ]
+
+/** A streaming service we have. */
+export const netflixFixture: StreamingService = {
+  id: 8,
+  name: "Netflix",
+  logoUrl: "https://image.tmdb.org/t/p/w92/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+}
+
+/** Another streaming service we have. */
+export const hboFixture: StreamingService = {
+  id: 1899,
+  name: "HBO Max",
+  logoUrl: "https://image.tmdb.org/t/p/w92/726xnvmkuvv7jkz1byAdffROEX4.png",
+}
+
+/** A streaming service we don't have. */
+export const movistarFixture: StreamingService = {
+  id: 2241,
+  name: "Movistar Plus+",
+  logoUrl: "https://image.tmdb.org/t/p/w92/movistar.png",
+}

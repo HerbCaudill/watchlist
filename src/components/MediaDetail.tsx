@@ -10,13 +10,15 @@ import {
 import { PosterImage } from "@/components/PosterImage"
 import { RatingsBar } from "@/components/RatingsBar"
 import { ScoreBadge } from "@/components/ScoreBadge"
+import { StreamingInfo } from "@/components/StreamingInfo"
 import { cx } from "@/lib/utils"
 import type { PersonWatchState } from "@/schema/WatchlistItem"
-import type { MediaItem } from "@/types"
+import type { MediaItem, StreamingService } from "@/types"
 
 /** Full detail view for a movie or TV show, with poster, plot, ratings, per-person watch state, trailer, and actions. */
 export function MediaDetail({
   item,
+  services,
   isOnWatchlist = false,
   currentPersonKey,
   byPerson,
@@ -87,6 +89,9 @@ export function MediaDetail({
             {item.normalizedScore != null && <ScoreBadge score={item.normalizedScore} size="lg" />}
             <RatingsBar ratings={item.ratings} />
           </div>
+
+          {/* Where to watch */}
+          {services && <StreamingInfo services={services} />}
 
           {/* Per-person watched & rating controls */}
           {(onToggleWatched || onRate) && (
@@ -164,6 +169,8 @@ export function MediaDetail({
 type Props = {
   /** The media item to display in detail. */
   item: MediaItem
+  /** Every service that streams the item. Left out while it isn't known. */
+  services?: StreamingService[]
   /** Whether this item is already on the user's watchlist. Controls action button text. */
   isOnWatchlist?: boolean
   /** Normalized key of the current person (e.g. "herb", "lynne"). */
