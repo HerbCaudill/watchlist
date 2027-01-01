@@ -1,11 +1,19 @@
-import { IconMinus, IconPlus } from "@tabler/icons-react"
+import { IconEyeCheck, IconMinus, IconPlus } from "@tabler/icons-react"
 import { PosterImage } from "@/components/PosterImage"
 import { ScoreBadge } from "@/components/ScoreBadge"
 import { cx } from "@/lib/utils"
 import type { MediaItem } from "@/types"
 
-/** Card displaying a movie or TV show with poster, title, year, score badge, and action button. */
-export function MediaCard({ item, onAction, isOnWatchlist = false }: Props) {
+/** Card displaying a movie or TV show with poster, title, year, score badge, and action buttons. */
+export function MediaCard({ item, onAction, onMarkWatched, isOnWatchlist = false }: Props) {
+  const buttonClasses = cx(
+    "absolute top-1.5 flex h-7 w-7 items-center justify-center rounded-full",
+    "text-white shadow-md transition-opacity",
+    "opacity-0 group-hover:opacity-100 focus:opacity-100",
+    // Touch screens can't hover, so there the buttons have to be visible all the time.
+    onMarkWatched && "pointer-coarse:opacity-100",
+  )
+
   return (
     <div className="group relative flex flex-col">
       {/* Poster with score overlay */}
@@ -23,9 +31,8 @@ export function MediaCard({ item, onAction, isOnWatchlist = false }: Props) {
             aria-label={isOnWatchlist ? "Remove from watchlist" : "Add to watchlist"}
             onClick={() => onAction(item)}
             className={cx(
-              "absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full",
-              "text-white shadow-md transition-opacity",
-              "opacity-0 group-hover:opacity-100 focus:opacity-100",
+              buttonClasses,
+              "right-1.5",
               isOnWatchlist ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700",
             )}
           >
@@ -34,6 +41,17 @@ export function MediaCard({ item, onAction, isOnWatchlist = false }: Props) {
             ) : (
               <IconPlus size={16} stroke={2.5} />
             )}
+          </button>
+        )}
+
+        {onMarkWatched && (
+          <button
+            aria-label="Mark watched"
+            title="Mark watched"
+            onClick={() => onMarkWatched(item)}
+            className={cx(buttonClasses, "left-1.5 bg-neutral-800 hover:bg-neutral-950")}
+          >
+            <IconEyeCheck size={16} stroke={2} />
           </button>
         )}
       </div>
@@ -53,6 +71,8 @@ type Props = {
   item: MediaItem
   /** Callback when the action button is clicked. Button is hidden when not provided. */
   onAction?: (item: MediaItem) => void
+  /** Callback when the "Mark watched" button is clicked. Button is hidden when not provided. */
+  onMarkWatched?: (item: MediaItem) => void
   /** Whether this item is already on the user's watchlist. Controls the action button icon. */
   isOnWatchlist?: boolean
 }

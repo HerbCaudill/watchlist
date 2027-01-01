@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { movieFixture, tvShowFixture } from "@/lib/fixtures"
+import { movieFixture, noRatingsFixture, tvShowFixture } from "@/lib/fixtures"
 import type { WatchlistItem } from "@/schema/WatchlistItem"
+import type { MediaItem } from "@/types"
 
 type Listener = () => void
 
@@ -86,16 +87,16 @@ describe("useWatchlist", () => {
     })
 
     await waitFor(() => expect(result.current.items).toHaveLength(2))
-    expect(result.current.isOnWatchlist(movieFixture.tmdbId)).toBe(true)
-    expect(result.current.isOnWatchlist(tvShowFixture.tmdbId)).toBe(true)
-    expect(result.current.isOnWatchlist(999999)).toBe(false)
+    expect(result.current.isOnWatchlist(movieFixture)).toBe(true)
+    expect(result.current.isOnWatchlist(tvShowFixture)).toBe(true)
+    expect(result.current.isOnWatchlist(noRatingsFixture)).toBe(false)
 
     act(() => {
-      result.current.remove(movieFixture.tmdbId)
+      result.current.remove(movieFixture)
     })
 
     await waitFor(() => expect(result.current.items).toHaveLength(1))
-    expect(result.current.isOnWatchlist(movieFixture.tmdbId)).toBe(false)
+    expect(result.current.isOnWatchlist(movieFixture)).toBe(false)
   })
 
   it("records watched and rating state independently per person", async () => {
@@ -107,18 +108,80 @@ describe("useWatchlist", () => {
     await waitFor(() => expect(result.current.items).toHaveLength(1))
 
     await act(async () => {
-      await result.current.setWatched(movieFixture.tmdbId, true, "herb")
-      await result.current.setRating(movieFixture.tmdbId, 5, "herb")
-      await result.current.setRating(movieFixture.tmdbId, 4, "lynne")
+      await result.current.setWatched(movieFixture, true, "herb")
+      await result.current.setRating(movieFixture, 5, "herb")
+      await result.current.setRating(movieFixture, 4, "lynne")
     })
 
     await waitFor(() => {
-      const item = result.current.getItem(movieFixture.tmdbId)
+      const item = result.current.getItem(movieFixture)
       expect(item?.byPerson?.herb?.watched).toBe(true)
       expect(item?.byPerson?.herb?.rating).toBe(5)
       expect(item?.byPerson?.lynne?.watched).toBe(true)
       expect(item?.byPerson?.lynne?.rating).toBe(4)
     })
+  })
+
+  it("remembers a watched title without putting it on the watchlist", async () => {
+    const { result } = renderHook(() => useWatchlist())
+
+    await act(async () => {
+      await result.current.setWatched(movieFixture, true)
+    })
+
+    await waitFor(() => expect(result.current.watchedIds).toEqual(new Set([movieFixture.id])))
+    expect(result.current.items).toEqual([])
+    expect(result.current.isOnWatchlist(movieFixture)).toBe(false)
+
+    await act(async () => {
+      await result.current.setWatched(movieFixture, false)
+    })
+
+    await waitFor(() => expect(result.current.watchedIds).toEqual(new Set()))
+    expect(store.size).toBe(0)
+  })
+
+  it("counts only the current person's watched titles as watched", async () => {
+    const { result } = renderHook(() => useWatchlist())
+
+    await act(async () => {
+      await result.current.setWatched(movieFixture, true, "lynne")
+      await result.current.setWatched(tvShowFixture, true, "herb")
+    })
+
+    await waitFor(() => expect(result.current.watchedIds).toEqual(new Set([tvShowFixture.id])))
+  })
+
+  it("keeps watched state when a title leaves the watchlist and comes back", async () => {
+    const { result } = renderHook(() => useWatchlist())
+
+    await act(async () => {
+      await result.current.add(movieFixture)
+      await result.current.setRating(movieFixture, 5)
+      await result.current.remove(movieFixture)
+    })
+
+    await waitFor(() => expect(result.current.items).toEqual([]))
+    expect(result.current.watchedIds).toEqual(new Set([movieFixture.id]))
+
+    await act(async () => {
+      await result.current.add(movieFixture)
+    })
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1))
+    expect(result.current.getItem(movieFixture)?.byPerson?.herb?.rating).toBe(5)
+  })
+
+  it("tells a movie and a TV show with the same TMDB ID apart", async () => {
+    const show: MediaItem = { ...tvShowFixture, id: "tv-550", tmdbId: movieFixture.tmdbId }
+    const { result } = renderHook(() => useWatchlist())
+
+    await act(async () => {
+      await result.current.add(movieFixture)
+    })
+
+    await waitFor(() => expect(result.current.isOnWatchlist(movieFixture)).toBe(true))
+    expect(result.current.isOnWatchlist(show)).toBe(false)
   })
 
   it("handles null collection gracefully while loading", () => {
@@ -127,7 +190,7 @@ describe("useWatchlist", () => {
     expect(result.current.items).toEqual([])
     act(() => {
       result.current.add(movieFixture)
-      result.current.remove(movieFixture.tmdbId)
+      result.current.remove(movieFixture)
     })
     expect(result.current.items).toEqual([])
   })

@@ -68,11 +68,8 @@ export function DetailPage() {
 
   /** Toggle the item on/off the watchlist. */
   const handleToggleWatchlist = (item: MediaItem) => {
-    if (watchlist.isOnWatchlist(item.tmdbId)) {
-      watchlist.remove(item.tmdbId)
-    } else {
-      watchlist.add(item)
-    }
+    if (watchlist.isOnWatchlist(item)) void watchlist.remove(item)
+    else void watchlist.add(item)
   }
 
   /** Go back to the page this was opened from, or to the watchlist if it was opened directly. */
@@ -92,16 +89,14 @@ export function DetailPage() {
     )
   }
 
-  const syncedItem = watchlist.getItem(item.tmdbId)
-
   return (
     <MediaDetail
       item={item}
-      isOnWatchlist={watchlist.isOnWatchlist(item.tmdbId)}
+      isOnWatchlist={watchlist.isOnWatchlist(item)}
       currentPersonKey={watchlist.currentPersonKey}
-      byPerson={syncedItem?.byPerson}
-      onToggleWatched={watched => watchlist.setWatched(item.tmdbId, watched)}
-      onRate={rating => watchlist.setRating(item.tmdbId, rating)}
+      byPerson={watchlist.getItem(item)?.byPerson}
+      onToggleWatched={watched => void watchlist.setWatched(item, watched)}
+      onRate={rating => void watchlist.setRating(item, rating)}
       onAction={handleToggleWatchlist}
       onClose={handleClose}
     />

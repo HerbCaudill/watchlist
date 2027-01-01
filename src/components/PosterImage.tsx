@@ -20,7 +20,7 @@ export function PosterImage({ src, alt, size = "md" }: Props) {
   return (
     <div className={cn("aspect-2/3 overflow-hidden rounded-md", sizeClasses[size])}>
       {src ? (
-        <img src={src} alt={alt} className="h-full w-full object-cover" />
+        <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover" />
       ) : (
         <div
           aria-label={alt}

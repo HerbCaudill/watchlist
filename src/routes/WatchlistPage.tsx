@@ -11,7 +11,7 @@ export function WatchlistPage() {
   return (
     <WatchlistView
       items={watchlistMediaItems.filter(item => item.mediaType === mediaType)}
-      onRemove={item => watchlist.remove(item.tmdbId)}
+      onRemove={item => void watchlist.remove(item)}
       onSelect={item => {
         const urlMediaType = item.mediaType === "movie" ? "movies" : "tv"
         navigate(`/${urlMediaType}/${item.tmdbId}`, { state: { item } })

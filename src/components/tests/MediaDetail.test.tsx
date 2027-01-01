@@ -143,6 +143,15 @@ describe("MediaDetail", () => {
   })
 
   describe("action button", () => {
+    it("can be marked watched without being on the watchlist", async () => {
+      const onToggleWatched = vi.fn()
+      render(
+        <MediaDetail item={movieFixture} isOnWatchlist={false} onToggleWatched={onToggleWatched} />,
+      )
+      await userEvent.click(screen.getByRole("button", { name: "Mark watched" }))
+      expect(onToggleWatched).toHaveBeenCalledWith(true)
+    })
+
     it("shows add button when not on watchlist", () => {
       render(<MediaDetail item={movieFixture} isOnWatchlist={false} onAction={() => {}} />)
       expect(screen.getByRole("button", { name: /add to watchlist/i })).toBeInTheDocument()

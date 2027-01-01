@@ -51,6 +51,15 @@ export const OnWatchlist: Story = {
   },
 }
 
+/** Card that can also be marked watched, as on Discover. */
+export const MarkWatched: Story = {
+  args: {
+    item: movieFixture,
+    onAction: () => {},
+    onMarkWatched: () => {},
+  },
+}
+
 /** Card without an action button (no onAction handler). */
 export const NoAction: Story = {
   args: {

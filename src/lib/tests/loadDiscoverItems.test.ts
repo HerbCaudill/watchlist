@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Effect } from "@/lib/effect"
 import { getDiscoverDateWindow } from "@/lib/getDiscoverDateWindow"
 import { writeDiscoverCache } from "@/lib/writeDiscoverCache"
-import { movieFixture, noRatingsFixture, tvShowFixture } from "@/lib/fixtures"
+import { movieFixture, tvShowFixture } from "@/lib/fixtures"
 import type { ApiError } from "@/lib/apiTypes"
 import type { MediaItem } from "@/types"
 
@@ -38,39 +38,41 @@ describe("loadDiscoverItems", () => {
     expect(discoverTmdb).not.toHaveBeenCalled()
   })
 
-  it("skips failed enrichments and caches the final ranked list", async () => {
-    vi.mocked(discoverTmdb).mockImplementation((_mediaType, options) => {
-      return Effect.succeed(
-        options?.page === 1 ? [noRatingsFixture, movieFixture] : [tvShowFixture],
-      )
-    })
-    vi.mocked(getCachedEnrichedMediaItem).mockImplementation((candidate: MediaItem) => {
-      if (candidate.tmdbId === noRatingsFixture.tmdbId) return Effect.fail(networkError)
-      return Effect.succeed(candidate)
-    })
+  it("ranks every candidate and caches the list", async () => {
+    mockCandidates([movieFixture], [tvShowFixture])
+    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item => Effect.succeed(item))
 
-    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
-      tvShowFixture,
-      movieFixture,
-    ])
+    const ranked = [tvShowFixture, movieFixture]
+    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual(ranked)
 
     vi.clearAllMocks()
-
-    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
-      tvShowFixture,
-      movieFixture,
-    ])
+    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual(ranked)
     expect(discoverTmdb).not.toHaveBeenCalled()
   })
 
-  it("tries again on the next load when every enrichment failed", async () => {
-    vi.mocked(discoverTmdb).mockReturnValue(Effect.succeed([movieFixture]))
-    vi.mocked(getCachedEnrichedMediaItem).mockReturnValue(Effect.fail(networkError))
-
-    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([])
-
-    vi.mocked(getCachedEnrichedMediaItem).mockReturnValue(Effect.succeed(movieFixture))
+  it("skips titles whose enrichment failed, and tries them again on the next load", async () => {
+    mockCandidates([movieFixture], [tvShowFixture])
+    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item =>
+      item.id === tvShowFixture.id ? Effect.fail(networkError) : Effect.succeed(item),
+    )
 
     await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([movieFixture])
+
+    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item => Effect.succeed(item))
+
+    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
+      tvShowFixture,
+      movieFixture,
+    ])
   })
 })
+
+/** Have TMDB return these pages of candidates, and nothing after them. */
+function mockCandidates(
+  /** The candidates on each page. */
+  ...pages: MediaItem[][]
+) {
+  vi.mocked(discoverTmdb).mockImplementation((_mediaType, options) =>
+    Effect.succeed(pages[(options?.page ?? 1) - 1] ?? []),
+  )
+}

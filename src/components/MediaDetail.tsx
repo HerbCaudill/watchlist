@@ -88,8 +88,8 @@ export function MediaDetail({
             <RatingsBar ratings={item.ratings} />
           </div>
 
-          {/* Per-person watched & rating controls when on watchlist */}
-          {isOnWatchlist && (onToggleWatched || onRate) && (
+          {/* Per-person watched & rating controls */}
+          {(onToggleWatched || onRate) && (
             <div className="border-border flex flex-wrap items-center gap-3 border-y py-2.5 text-sm">
               {onToggleWatched && (
                 <button

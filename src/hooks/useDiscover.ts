@@ -17,13 +17,14 @@ export function useDiscover(
   const [error, setError] = useState<ApiError | null>(null)
 
   useEffect(() => {
-    let isActive = true
+    const controller = new AbortController()
+    const { signal } = controller
 
     setIsLoading(true)
     setError(null)
 
-    Effect.runPromiseExit(loadDiscoverItems(mediaType, options)).then(exit => {
-      if (!isActive) return
+    Effect.runPromiseExit(loadDiscoverItems(mediaType, options), { signal }).then(exit => {
+      if (signal.aborted) return
 
       if (exit._tag === "Success") {
         setItems(exit.value)
@@ -37,9 +38,8 @@ export function useDiscover(
       setIsLoading(false)
     })
 
-    return () => {
-      isActive = false
-    }
+    // Stop an abandoned load, so that it doesn't compete with the next one for the APIs' limits.
+    return () => controller.abort()
   }, [mediaType, options])
 
   return { items, isLoading, error }

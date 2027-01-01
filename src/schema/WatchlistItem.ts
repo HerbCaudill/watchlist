@@ -62,9 +62,22 @@ export const WatchlistItem = Schema.Struct({
     ),
   ),
 
-  /** ISO 8601 timestamp indicating when the item was added to the watchlist. */
+  /** ISO 8601 timestamp indicating when the item was added to the watchlist, or first saved if it never was. */
   addedAt: Schema.String.pipe(
-    Schema.annotate({ description: "ISO 8601 timestamp when added to the watchlist" }),
+    Schema.annotate({
+      description:
+        "ISO 8601 timestamp when added to the watchlist, or first saved if it was never on it",
+    }),
+  ),
+
+  /** False for a title kept only because someone has watched or rated it. */
+  onWatchlist: Schema.optionalKey(
+    Schema.Boolean.pipe(
+      Schema.annotate({
+        description:
+          "False for a title that isn't on the watchlist and is kept only because someone has watched or rated it. If missing, the title is on the watchlist.",
+      }),
+    ),
   ),
 
   /** Per-person watched and rating state keyed by normalized person name or personal group ID. */
@@ -78,7 +91,8 @@ export const WatchlistItem = Schema.Struct({
 }).pipe(
   Schema.annotate({
     title: "WatchlistItem",
-    description: "A movie or TV show on the shared family watchlist",
+    description:
+      "A movie or TV show that is on the shared family watchlist, or that someone has watched",
   }),
 )
 

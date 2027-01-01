@@ -55,7 +55,7 @@ describe("Effect data layer", () => {
     )
     expect(fetch).toHaveBeenNthCalledWith(
       2,
-      "https://api.themoviedb.org/3/discover/tv?api_key=tmdb-key&page=3&sort_by=popularity.desc&vote_count.gte=100&include_adult=false&language=en-US&first_air_date.gte=2026-01-01&first_air_date.lte=2026-12-31",
+      "https://api.themoviedb.org/3/discover/tv?api_key=tmdb-key&page=3&sort_by=popularity.desc&vote_count.gte=50&include_adult=false&language=en-US&first_air_date.gte=2026-01-01&first_air_date.lte=2026-12-31",
     )
   })
 
@@ -81,6 +81,20 @@ describe("Effect data layer", () => {
     await Effect.runPromise(fetchOmdbDataEffect("tt0903747", "omdb-key"))
 
     expect(fetch).toHaveBeenCalledWith("https://www.omdbapi.com/?apikey=omdb-key&i=tt0903747")
+  })
+
+  it("waits and tries again when it's asking too fast", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce({ ok: false, status: 429 } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ Ratings: [], imdbRating: "8.8", imdbVotes: "10" }),
+      } as Response)
+
+    await expect(
+      Effect.runPromise(fetchOmdbDataEffect("tt0137523", "omdb-key")),
+    ).resolves.toMatchObject({ imdb: { score: 8.8 } })
   })
 
   it("classifies transient failures as retryable and config/schema failures as non-retryable", () => {

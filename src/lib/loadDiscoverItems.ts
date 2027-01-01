@@ -22,19 +22,28 @@ export function loadDiscoverItems(
     if (cached) return cached
 
     const pages = yield* Effect.forEach(
-      [1, 2],
+      Array.from({ length: CANDIDATE_PAGES }, (_, i) => i + 1),
       page => discoverTmdb(mediaType, { apiKey: keys?.tmdbApiKey, page, ...window }),
-      { concurrency: 2 },
+      { concurrency: CONCURRENCY },
     )
-    const candidates = dedupeDiscoverItems(pages.flat()).slice(0, 40)
-    const enriched = yield* Effect.forEach(candidates, enrichCandidate(keys), { concurrency: 5 })
+    const candidates = dedupeDiscoverItems(pages.flat())
+    const enriched = yield* Effect.forEach(candidates, enrichCandidate(keys), {
+      concurrency: CONCURRENCY,
+    })
     const ranked = rankDiscoverItems(enriched.filter(item => item != null))
 
-    // An empty list usually means the ratings lookups failed, so try again next time.
-    if (ranked.length > 0) writeDiscoverCache(mediaType, window, ranked)
+    // If any lookups failed, perhaps because OMDB's daily limit ran out, try again next time. The
+    // titles that succeeded are cached individually, so only the missing ones are looked up again.
+    if (!enriched.includes(null)) writeDiscoverCache(mediaType, window, ranked)
     return ranked
   })
 }
+
+/** How many pages of 20 titles to consider, most popular first. */
+const CANDIDATE_PAGES = 10
+
+/** How many requests or titles to work on at once. */
+const CONCURRENCY = 10
 
 /** Build a cache-aware enrichment effect that skips failed candidate enrichments. */
 function enrichCandidate(

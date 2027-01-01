@@ -12,7 +12,8 @@ export function buildTmdbDiscoverUrl(
     api_key: options.apiKey,
     page: String(options.page ?? 1),
     sort_by: "popularity.desc",
-    "vote_count.gte": "100",
+    // Far fewer people vote on TV shows, so the same minimum would leave out half of them.
+    "vote_count.gte": mediaType === "movie" ? "100" : "50",
     include_adult: "false",
     language: "en-US",
   })

@@ -81,6 +81,12 @@ The page itself never scrolls. `AppShell` keeps the search area and tabs in plac
 
 OMDB ratings are looked up by the IMDb ID that TMDB gives for a title, never by title and year, because OMDB's title search often returns a namesake. A title without an IMDb ID is left unrated.
 
+### Watched titles and Discover
+
+The `watchlist.items` collection also keeps titles someone has watched or rated that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has watched or rated it. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` for what the current person has watched.
+
+Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist or watched by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one.
+
 ### Invitations
 
 `SyncDialog` shows an invitation link as a QR code and can scan one with the camera (the `qr` package does both). An iPhone's home screen app and Safari keep separate data, so each is its own device. Scanning with the Camera app enrolls Safari; the installed app has to use its own scanner. hsync keeps links under 450 characters so the code stays easy to scan.

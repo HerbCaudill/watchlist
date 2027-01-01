@@ -44,18 +44,17 @@ describe("Discover pure logic", () => {
     ).toEqual([item("movie", 1, 70), item("tv", 1, 90)])
   })
 
-  it("filters out missing scores, sorts best-first, and keeps the top 20", () => {
+  it("filters out missing scores, and sorts best-first", () => {
     const candidates = [
       item("movie", 101, null),
       item("movie", 102),
-      ...Array.from({ length: 25 }, (_, index) => item("movie", index, index)),
+      item("movie", 1, 60),
+      item("movie", 2, 90),
+      item("movie", 3, 75),
     ]
 
     const ranked = rankDiscoverItems(candidates)
 
-    expect(ranked).toHaveLength(20)
-    expect(ranked.map(result => result.normalizedScore)).toEqual([
-      24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5,
-    ])
+    expect(ranked.map(result => result.normalizedScore)).toEqual([90, 75, 60])
   })
 })

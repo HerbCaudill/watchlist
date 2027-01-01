@@ -473,6 +473,47 @@ test.describe("add to watchlist", () => {
     await expect(page.getByText("Your watchlist is empty")).not.toBeVisible()
   })
 
+  test("adding a Discover title to the watchlist moves it there", async ({ page }) => {
+    await mockApis(page)
+    await page.goto("/movies/discover")
+    const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
+    await expect(fightClub).toBeVisible({ timeout: 30000 })
+
+    await fightClub.hover()
+    await fightClub.getByRole("button", { name: "Add to watchlist" }).click()
+    await expect(fightClub).not.toBeVisible()
+
+    await page.getByRole("tab", { name: "Watchlist" }).click()
+    await expect(fightClub).toBeVisible()
+  })
+
+  test("marking a Discover title watched hides it for good, unless undone", async ({ page }) => {
+    await mockApis(page)
+    await page.goto("/movies/discover")
+    const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
+    const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
+    await expect(fightClub).toBeVisible({ timeout: 30000 })
+
+    await fightClub.hover()
+    await fightClub.getByRole("button", { name: "Mark watched" }).click()
+    await expect(fightClub).not.toBeVisible()
+    await expect(matrix).toBeVisible()
+
+    await page.getByRole("button", { name: "Undo" }).click()
+    await expect(fightClub).toBeVisible()
+
+    await fightClub.hover()
+    await fightClub.getByRole("button", { name: "Mark watched" }).click()
+    await expect(fightClub).not.toBeVisible()
+
+    await page.reload()
+    await expect(matrix).toBeVisible({ timeout: 30000 })
+    await expect(fightClub).not.toBeVisible()
+
+    await page.getByRole("tab", { name: "Watchlist" }).click()
+    await expect(page.getByText("Your watchlist is empty")).toBeVisible()
+  })
+
   test("persists per-person watched state and rating across reload and creates a device link", async ({
     page,
   }) => {

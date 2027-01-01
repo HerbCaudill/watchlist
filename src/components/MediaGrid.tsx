@@ -6,6 +6,7 @@ export function MediaGrid({
   items,
   watchlistIds,
   onAction,
+  onMarkWatched,
   onSelect,
   isLoading = false,
   error,
@@ -39,7 +40,8 @@ export function MediaGrid({
           <MediaCard
             item={item}
             isOnWatchlist={watchlistIds.has(item.id)}
-            onAction={onAction ? () => onAction(item) : undefined}
+            onAction={onAction}
+            onMarkWatched={onMarkWatched}
           />
         </div>
       ))}
@@ -55,6 +57,8 @@ type Props = {
   watchlistIds: Set<string>
   /** Callback when the add/remove button is clicked on a card. */
   onAction?: (item: MediaItem) => void
+  /** Callback when the "Mark watched" button is clicked on a card. The button is hidden when not provided. */
+  onMarkWatched?: (item: MediaItem) => void
   /** Callback when a card is clicked, excluding action-button clicks. */
   onSelect?: (item: MediaItem) => void
   /** Whether the grid is currently loading. */
