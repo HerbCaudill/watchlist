@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { IconDevices } from "@tabler/icons-react"
+import { IconSettings } from "@tabler/icons-react"
 import { Outlet, useLocation, useNavigate, useParams } from "react-router"
 import { AppShell } from "@/components/AppShell"
 import { SearchCombobox } from "@/components/SearchCombobox"
@@ -99,7 +99,7 @@ export function Layout() {
             onClick={() => setSyncOpen(true)}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <IconDevices size={18} />
+            <IconSettings size={18} />
           </button>
         }
         filterSlotRef={setFilterSlot}
