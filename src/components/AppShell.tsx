@@ -6,6 +6,7 @@ import { MediaToggle } from "@/components/MediaToggle"
 export function AppShell({
   searchSlot,
   actionSlot,
+  filterSlotRef,
   activeTab,
   onTabChange,
   mediaType,
@@ -16,11 +17,18 @@ export function AppShell({
   children,
 }: Props) {
   return (
-    <div className="mx-auto flex h-full max-w-2xl flex-col px-2 pt-2">
-      <div className="relative z-30 flex shrink-0 items-center gap-2 bg-[#660000] py-3">
-        <div className="min-w-0 flex-1">{searchSlot}</div>
-        <MediaToggle value={mediaType} onChange={onMediaTypeChange} />
-        {actionSlot}
+    <div className="mx-auto flex h-full max-w-[112rem] flex-col px-2 pt-2 sm:px-6">
+      <div className="relative z-30 flex shrink-0 flex-wrap items-center gap-2 bg-[#660000] py-3">
+        <div className="min-w-0 flex-1 sm:relative sm:max-w-xl">{searchSlot}</div>
+        {/* A row of its own, or beside the search box when there's room. */}
+        <div
+          ref={filterSlotRef}
+          className="order-last w-full empty:hidden lg:order-none lg:w-auto"
+        />
+        <div className="ml-auto flex items-center gap-2">
+          <MediaToggle value={mediaType} onChange={onMediaTypeChange} />
+          {actionSlot}
+        </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-xl bg-white">
         {showTabs && activeTab && onTabChange && (
@@ -46,6 +54,8 @@ type Props = {
   searchSlot: React.ReactNode
   /** Optional trailing header action (such as sync/devices button). */
   actionSlot?: React.ReactNode
+  /** Ref to the place in the header where the current page can put its filters. */
+  filterSlotRef?: React.Ref<HTMLDivElement>
   /** The currently active tab. Optional when showTabs is false. */
   activeTab?: Tab
   /** Called when the user switches tabs. Optional when showTabs is false. */

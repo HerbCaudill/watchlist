@@ -12,6 +12,13 @@ const meta: Meta<typeof FilterRow> = {
     sortOrders: ["added", "score", "popular", "newest", "title"],
     onChange: () => {},
   },
+  decorators: [
+    Story => (
+      <div className="bg-[#660000] p-4">
+        <Story />
+      </div>
+    ),
+  ],
 }
 
 export default meta
@@ -19,10 +26,10 @@ type Story = StoryObj<typeof FilterRow>
 
 /** Nothing filtered. */
 export const Default: Story = {
-  args: { filters: { genre: null, service: "any", sort: "added" } },
+  args: { filters: { genres: [], services: [], sort: "added" } },
 }
 
 /** Both filters in use, with a long genre name. */
 export const Filtered: Story = {
-  args: { filters: { genre: 10759, service: "mine", sort: "score" } },
+  args: { filters: { genres: [10759], services: [8, 119], sort: "score" } },
 }

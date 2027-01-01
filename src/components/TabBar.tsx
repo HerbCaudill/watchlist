@@ -12,7 +12,7 @@ export function TabBar({ activeTab, onTabChange }: Props) {
           aria-selected={activeTab === id}
           onClick={() => onTabChange(id)}
           className={cx(
-            "flex-1 px-4 py-2 text-sm font-medium transition-colors",
+            "flex-1 px-4 py-2 sm:flex-none sm:px-6 text-sm font-medium transition-colors",
             activeTab === id
               ? "border-primary text-foreground border-b-2"
               : "text-muted-foreground hover:text-foreground",

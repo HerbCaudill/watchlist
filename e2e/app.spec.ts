@@ -382,8 +382,10 @@ test.describe("Discover filters", () => {
     const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
     await expect(fightClub).toBeVisible({ timeout: 30000 })
 
-    await page.getByRole("combobox", { name: "Genre" }).selectOption("Science Fiction")
+    await page.getByRole("button", { name: "Genre" }).click()
+    await page.getByRole("checkbox", { name: "Science Fiction" }).check()
     await expect(fightClub).not.toBeVisible()
+    await page.keyboard.press("Escape")
 
     await matrix.click()
     await page.getByLabel("Back").click()

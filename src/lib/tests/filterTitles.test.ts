@@ -24,17 +24,20 @@ describe("filterTitles", () => {
     expect(titles({})).toEqual(["Banana", "apple", "Unknown", "Cherry"])
   })
 
-  it("filters by genre", () => {
-    expect(titles({ genre: drama.id })).toEqual(["Banana", "Cherry"])
+  it("filters by genre, matching any of those chosen", () => {
+    expect(titles({ genres: [drama.id] })).toEqual(["Banana", "Cherry"])
+    expect(titles({ genres: [drama.id, comedy.id] })).toEqual(["Banana", "apple", "Cherry"])
   })
 
-  it("filters by one service or by all of ours", () => {
-    expect(titles({ service: netflixFixture.id })).toEqual(["apple"])
-    expect(titles({ service: "mine" })).toEqual(["Banana", "apple"])
+  it("filters by service, matching any of those chosen", () => {
+    expect(titles({ services: [netflixFixture.id] })).toEqual(["apple"])
+    expect(titles({ services: [netflixFixture.id, hboFixture.id] })).toEqual(["Banana", "apple"])
   })
 
   it("combines filters", () => {
-    expect(titles({ genre: drama.id, service: "mine" })).toEqual(["Banana"])
+    expect(titles({ genres: [drama.id], services: [netflixFixture.id, hboFixture.id] })).toEqual([
+      "Banana",
+    ])
   })
 
   it("sorts by score, popularity, release date, or title, with unknowns last", () => {
@@ -50,7 +53,7 @@ function titles(
   /** Filters that differ from showing everything as it was added. */
   filters: Partial<TitleFilters>,
 ) {
-  const all: TitleFilters = { genre: null, service: "any", sort: "added", ...filters }
+  const all: TitleFilters = { genres: [], services: [], sort: "added", ...filters }
   return filterTitles(items, all, info).map(item => item.title)
 }
 

@@ -13,14 +13,14 @@ export function useTitleFilters(
   const [saved, setSaved] = useState(() => load(tab))
 
   const filters: TitleFilters = {
-    genre: saved.genres[mediaType],
-    service: saved.service,
+    genres: saved.genres[mediaType],
+    services: saved.services,
     sort: saved.sort,
   }
 
   const setFilters = (/** The filters to change. */ changes: Partial<TitleFilters>) => {
-    const { genre, service, sort } = { ...filters, ...changes }
-    const next: Saved = { genres: { ...saved.genres, [mediaType]: genre }, service, sort }
+    const { genres, services, sort } = { ...filters, ...changes }
+    const next: Saved = { genres: { ...saved.genres, [mediaType]: genres }, services, sort }
     setSaved(next)
     try {
       localStorage.setItem(storageKey(tab), JSON.stringify(next))
@@ -37,20 +37,14 @@ function load(
   /** The tab. */
   tab: Tab,
 ): Saved {
-  const defaults: Saved = {
-    genres: { movie: null, tv: null },
-    service: "any",
-    sort: DEFAULT_SORT[tab],
-  }
   try {
     const saved = Schema.decodeUnknownSync(Saved)(
       JSON.parse(localStorage.getItem(storageKey(tab)) ?? ""),
     )
-    const isKnownService =
-      typeof saved.service === "string" || MY_STREAMING_SERVICES.some(s => s.id === saved.service)
-    return isKnownService ? saved : { ...saved, service: "any" }
+    const isOurs = (id: number) => MY_STREAMING_SERVICES.some(service => service.id === id)
+    return { ...saved, services: saved.services.filter(isOurs) }
   } catch {
-    return defaults
+    return { genres: { movie: [], tv: [] }, services: [], sort: DEFAULT_SORT[tab] }
   }
 }
 
@@ -68,10 +62,10 @@ const DEFAULT_SORT: Record<Tab, SortOrder> = { discover: "score", watchlist: "ad
 /** Schema for saved filters. */
 const Saved = Schema.Struct({
   genres: Schema.Struct({
-    movie: Schema.NullOr(Schema.Finite),
-    tv: Schema.NullOr(Schema.Finite),
+    movie: Schema.Array(Schema.Finite).pipe(Schema.mutable),
+    tv: Schema.Array(Schema.Finite).pipe(Schema.mutable),
   }),
-  service: Schema.Union([Schema.Literals(["any", "mine"]), Schema.Finite]),
+  services: Schema.Array(Schema.Finite).pipe(Schema.mutable),
   sort: Schema.Literals(["added", "score", "popular", "newest", "title"]),
 })
 

@@ -17,6 +17,7 @@ export function Layout() {
   const location = useLocation()
   const { mediaType: mediaTypeParam } = useParams<{ mediaType: string }>()
   const [syncOpen, setSyncOpen] = useState(false)
+  const [filterSlot, setFilterSlot] = useState<HTMLElement | null>(null)
 
   /** Derive mediaType from URL param (URL uses "movies", internal type uses "movie"). */
   const mediaType: MediaType = mediaTypeParam === "tv" ? "tv" : "movie"
@@ -101,6 +102,7 @@ export function Layout() {
             <IconDevices size={18} />
           </button>
         }
+        filterSlotRef={setFilterSlot}
         activeTab={activeTab}
         onTabChange={handleTabChange}
         showTabs={!isDetailView}
@@ -111,7 +113,13 @@ export function Layout() {
       >
         <Outlet
           context={
-            { watchlist, watchlistMediaItems, watchlistIds, mediaType } satisfies LayoutContext
+            {
+              watchlist,
+              watchlistMediaItems,
+              watchlistIds,
+              mediaType,
+              filterSlot,
+            } satisfies LayoutContext
           }
         />
       </AppShell>
@@ -126,4 +134,6 @@ export type LayoutContext = {
   watchlistMediaItems: ReturnType<typeof watchlistItemToMediaItem>[]
   watchlistIds: Set<string>
   mediaType: MediaType
+  /** The place in the header for the page's filters. Null until it's on the page. */
+  filterSlot: HTMLElement | null
 }

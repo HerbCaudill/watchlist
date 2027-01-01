@@ -6,7 +6,7 @@ export function PosterImage({ src, alt, size = "md" }: Props) {
   const sizeClasses = {
     sm: "w-20",
     md: "w-32",
-    lg: "w-48",
+    lg: "w-48 lg:w-72",
     full: "w-full",
   }
 

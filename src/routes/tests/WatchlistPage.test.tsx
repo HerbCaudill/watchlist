@@ -19,6 +19,7 @@ vi.mock("react-router", async () => {
       watchlist: { remove, isLoading: false },
       watchlistIds: new Set(items.map(item => item.id)),
       watchlistMediaItems: items,
+      filterSlot: document.body,
     }),
   }
 })
@@ -55,10 +56,11 @@ describe("WatchlistPage", () => {
     render(<WatchlistPage />)
 
     const sort = screen.getByRole("combobox", { name: "Sort by" })
-    expect(sort).toHaveDisplayValue("Recently added")
+    expect(sort).toHaveTextContent("Recently added")
     expect(screen.getAllByRole("article")[0]).toHaveTextContent(movieFixture.title)
 
-    await userEvent.selectOptions(sort, "Top rated")
+    await userEvent.click(sort)
+    await userEvent.click(screen.getByRole("option", { name: "Top rated" }))
     expect(screen.getAllByRole("article")[0]).toHaveTextContent(longTitleFixture.title)
   })
 

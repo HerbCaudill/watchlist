@@ -9,7 +9,7 @@ import type { MediaItem } from "@/types"
 /** Route component for the Discover tab. Displays recent titles that are new to you, best first. */
 export function DiscoverPage() {
   const navigate = useNavigate()
-  const { mediaType, watchlist, watchlistIds } = useOutletContext<LayoutContext>()
+  const { mediaType, filterSlot, watchlist, watchlistIds } = useOutletContext<LayoutContext>()
   const { items, isLoading, error } = useDiscover(mediaType)
   const [lastAction, setLastAction] = useState<Action | null>(null)
   const clearLastAction = useCallback(() => setLastAction(null), [])
@@ -23,6 +23,7 @@ export function DiscoverPage() {
       <FilteredGrid
         tab="discover"
         mediaType={mediaType}
+        filterSlot={filterSlot}
         items={newItems}
         watchlistIds={watchlistIds}
         // Without the watchlist, titles that belong to it would show up and then vanish.

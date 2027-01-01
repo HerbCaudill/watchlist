@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { movieFixture, netflixFixture, noRatingsFixture, tvShowFixture } from "@/lib/fixtures"
@@ -29,6 +29,7 @@ vi.mock("react-router", async () => {
       watchlist: { add, remove, setWatched, watchedIds, isLoading: isWatchlistLoading },
       watchlistMediaItems: [],
       watchlistIds,
+      filterSlot: document.body,
     }),
   }
 })
@@ -118,34 +119,58 @@ describe("DiscoverPage", () => {
     ])
     render(<DiscoverPage />)
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Genre" }), "Comedy")
+    await user.click(screen.getByRole("button", { name: "Genre" }))
+    await user.click(screen.getByRole("checkbox", { name: "Comedy" }))
     expect(screen.getAllByRole("article")).toHaveLength(1)
     expect(screen.getByText(noRatingsFixture.title)).toBeInTheDocument()
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Service" }), "Netflix")
+    await user.keyboard("{Escape}")
+    await user.click(screen.getByRole("button", { name: "Service" }))
+    await user.click(screen.getByRole("checkbox", { name: "Netflix" }))
     expect(screen.queryByRole("article")).not.toBeInTheDocument()
+    await user.keyboard("{Escape}")
 
     await user.click(screen.getByRole("button", { name: "Clear filters" }))
     expect(screen.getAllByRole("article")).toHaveLength(2)
   })
 
-  it("offers only the genres on the list", () => {
+  it("offers only the genres on the list", async () => {
     info = new Map([[movieFixture.id, { genres: [drama], popularity: 1, services: [] }]])
     render(<DiscoverPage />)
-    const options = within(screen.getByRole("combobox", { name: "Genre" })).getAllByRole("option")
-    expect(options.map(option => option.textContent)).toEqual(["All genres", "Drama"])
+    await userEvent.click(screen.getByRole("button", { name: "Genre" }))
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1)
+    expect(screen.getByRole("checkbox", { name: "Drama" })).toBeInTheDocument()
   })
 
   it("remembers the filters and sort order", async () => {
     const user = userEvent.setup()
     const first = render(<DiscoverPage />)
-    await user.selectOptions(screen.getByRole("combobox", { name: "Service" }), "My services")
-    await user.selectOptions(screen.getByRole("combobox", { name: "Sort by" }), "Newest")
+    await user.click(screen.getByRole("button", { name: "Service" }))
+    await user.click(screen.getByRole("checkbox", { name: "Netflix" }))
+    await user.click(screen.getByRole("checkbox", { name: "Disney+" }))
+    await user.keyboard("{Escape}")
+    await user.click(screen.getByRole("combobox", { name: "Sort by" }))
+    await user.click(screen.getByRole("option", { name: "Newest" }))
     first.unmount()
 
     render(<DiscoverPage />)
-    expect(screen.getByRole("combobox", { name: "Service" })).toHaveDisplayValue("My services")
-    expect(screen.getByRole("combobox", { name: "Sort by" })).toHaveDisplayValue("Newest")
+    expect(screen.getByRole("combobox", { name: "Sort by" })).toHaveTextContent("Newest")
+    await user.click(screen.getByRole("button", { name: "Service: 2 services" }))
+    expect(screen.getByRole("checkbox", { name: "Netflix" })).toBeChecked()
+    expect(screen.getByRole("checkbox", { name: "Disney+" })).toBeChecked()
+    expect(screen.getByRole("checkbox", { name: "HBO Max" })).not.toBeChecked()
+  })
+
+  it("checks or clears all our services at once", async () => {
+    const user = userEvent.setup()
+    render(<DiscoverPage />)
+    await user.click(screen.getByRole("button", { name: "Service" }))
+
+    await user.click(screen.getByRole("checkbox", { name: "My services" }))
+    for (const checkbox of screen.getAllByRole("checkbox")) expect(checkbox).toBeChecked()
+
+    await user.click(screen.getByRole("checkbox", { name: "My services" }))
+    for (const checkbox of screen.getAllByRole("checkbox")) expect(checkbox).not.toBeChecked()
   })
 
   it("doesn't say nothing matches while still finding out what's streaming", async () => {
@@ -153,7 +178,8 @@ describe("DiscoverPage", () => {
     isInfoLoading = true
     render(<DiscoverPage />)
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Service" }), "Netflix")
+    await user.click(screen.getByRole("button", { name: "Service" }))
+    await user.click(screen.getByRole("checkbox", { name: "Netflix" }))
 
     expect(screen.getByText("Loading...")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument()

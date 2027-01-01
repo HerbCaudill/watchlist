@@ -1,4 +1,3 @@
-import { getMyServices } from "@/lib/getMyServices"
 import type { InfoByTitle, MediaItem, SortOrder, TitleFilters } from "@/types"
 
 /** Filter and sort a list of titles. A title whose info isn't known doesn't match any genre or service. */
@@ -6,17 +5,25 @@ export function filterTitles(
   /** The titles, in the order they were added. */
   items: MediaItem[],
   /** The filters and sort order. */
-  { genre, service, sort }: TitleFilters,
+  filters: TitleFilters,
   /** What's known about each title. */
   info: InfoByTitle,
 ): MediaItem[] {
   const matches = items.filter(({ id }) => {
     const { genres = [], services = [] } = info.get(id) ?? {}
-    if (genre !== null && !genres.some(g => g.id === genre)) return false
-    if (service === "mine") return getMyServices(services).length > 0
-    return service === "any" || services.some(s => s.id === service)
+    return hasAny(genres, filters.genres) && hasAny(services, filters.services)
   })
-  return sort === "added" ? matches : matches.sort(comparers[sort](info))
+  return filters.sort === "added" ? matches : matches.sort(comparers[filters.sort](info))
+}
+
+/** Whether a title has any of the things chosen. Choosing nothing matches everything. */
+function hasAny(
+  /** What the title has. */
+  things: { id: number }[],
+  /** IDs of the things chosen. */
+  chosen: number[],
+) {
+  return chosen.length === 0 || things.some(({ id }) => chosen.includes(id))
 }
 
 /** Ways to compare two titles, for every sort order that isn't the list's own. Unknown values go last. */

@@ -34,7 +34,7 @@ export function MediaDetail({
   )
 
   return (
-    <div className="max-w-3xl">
+    <div>
       {/* Top bar: back button + action button */}
       <div className="mb-4 flex items-center justify-between">
         {onClose && (
@@ -67,15 +67,15 @@ export function MediaDetail({
         )}
       </div>
 
-      {/* Header: poster + info side by side */}
-      <div className="flex flex-col gap-6 sm:flex-row">
+      {/* Poster and info side by side, with the trailer below, or beside them when there's room */}
+      <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap xl:flex-nowrap">
         {/* Poster */}
         <div className="shrink-0">
           <PosterImage src={item.posterUrl} alt={item.title} size="lg" />
         </div>
 
         {/* Info */}
-        <div className="flex flex-1 flex-col gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
           {/* Title and year */}
           <div>
             <h2 className="text-2xl font-bold">{item.title}</h2>
@@ -145,22 +145,24 @@ export function MediaDetail({
           )}
 
           {/* Overview */}
-          {item.overview && <p className="text-muted-foreground text-sm">{item.overview}</p>}
+          {item.overview && (
+            <p className="text-muted-foreground max-w-prose text-sm">{item.overview}</p>
+          )}
         </div>
-      </div>
 
-      {/* Trailer */}
-      {item.trailerKey && (
-        <div className="mt-6 aspect-video w-full overflow-hidden rounded-lg">
-          <iframe
-            title="Trailer"
-            src={`https://www.youtube.com/embed/${item.trailerKey}`}
-            className="h-full w-full"
-            allowFullScreen
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          />
-        </div>
-      )}
+        {/* Trailer */}
+        {item.trailerKey && (
+          <div className="aspect-video w-full self-start overflow-hidden rounded-lg xl:w-auto xl:flex-1">
+            <iframe
+              title="Trailer"
+              src={`https://www.youtube.com/embed/${item.trailerKey}`}
+              className="h-full w-full"
+              allowFullScreen
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

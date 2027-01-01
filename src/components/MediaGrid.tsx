@@ -27,7 +27,7 @@ export function MediaGrid({
   }
 
   return (
-    <div className="grid grid-cols-3 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
+    <div className="grid grid-cols-3 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
       {items.map(item => (
         <div
           key={item.id}
