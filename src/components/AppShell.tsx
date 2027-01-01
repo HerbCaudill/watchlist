@@ -1,6 +1,7 @@
 import type { MediaType, Tab } from "@/types"
 import { TabBar } from "@/components/TabBar"
 import { MediaToggle } from "@/components/MediaToggle"
+import { SHELL_COLORS } from "@/lib/constants"
 
 /** Overall app layout shell. The search area, media toggle and tab bar stay put while the content area scrolls. */
 export function AppShell({
@@ -17,8 +18,13 @@ export function AppShell({
   children,
 }: Props) {
   return (
-    <div className="mx-auto flex h-full max-w-[112rem] flex-col px-2 pt-2 sm:px-6">
-      <div className="relative z-30 flex shrink-0 flex-wrap items-center gap-2 bg-[#660000] py-3">
+    <div
+      data-media-type={mediaType}
+      className="mx-auto flex h-full max-w-[112rem] flex-col px-2 pt-2 sm:px-6"
+    >
+      {/* React moves this to the document's head. */}
+      <meta name="theme-color" content={SHELL_COLORS[mediaType]} />
+      <div className="bg-shell relative z-30 flex shrink-0 flex-wrap items-center gap-2 py-3">
         <div className="min-w-0 flex-1 sm:relative sm:max-w-xl">{searchSlot}</div>
         {/* A row of its own, or beside the search box when there's room. */}
         <div

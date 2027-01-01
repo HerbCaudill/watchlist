@@ -1,6 +1,6 @@
 import { cx } from "@/lib/utils"
 
-/** Classes for a button in the filter row, which sits on the app's dark red background. */
+/** Classes for a button in the filter row, which sits on the app's dark background. */
 export function filterTriggerClasses(
   /** Whether to highlight the button, because its filter is hiding something. */
   isActive = false,

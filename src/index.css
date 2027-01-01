@@ -15,6 +15,7 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --color-shell: var(--shell);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -50,6 +51,8 @@
 
 :root {
   --radius: 0.625rem;
+  /* The color around the content: red for movies, blue for TV. Keep in step with SHELL_COLORS. */
+  --shell: #660000;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -81,6 +84,10 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+}
+
+:root:has([data-media-type="tv"]) {
+  --shell: #002b66;
 }
 
 .dark {
@@ -134,6 +141,6 @@
     @apply fixed inset-0 overflow-hidden;
   }
   body {
-    @apply text-foreground bg-[#660000];
+    @apply text-foreground bg-shell;
   }
 }

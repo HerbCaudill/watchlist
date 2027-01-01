@@ -1,3 +1,11 @@
+import type { MediaType } from "@/types"
+
+/** The color around the content, for browsers and installed apps to match. Keep in step with `--shell` in index.css. */
+export const SHELL_COLORS: Record<MediaType, string> = {
+  movie: "#660000",
+  tv: "#002b66",
+}
+
 /** The current version of cached enriched media items. */
 export const MEDIA_ITEM_CACHE_VERSION = 2
 

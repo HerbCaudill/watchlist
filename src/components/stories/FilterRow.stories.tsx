@@ -14,7 +14,7 @@ const meta: Meta<typeof FilterRow> = {
   },
   decorators: [
     Story => (
-      <div className="bg-[#660000] p-4">
+      <div className="bg-shell p-4">
         <Story />
       </div>
     ),

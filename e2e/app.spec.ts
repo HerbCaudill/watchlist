@@ -294,6 +294,24 @@ test.describe("media toggle", () => {
     await expect(tvButton).toHaveAttribute("aria-pressed", "false")
   })
 
+  test("TV shows have their own background color", async ({ page }) => {
+    const themeColor = page.locator("meta[name=theme-color]")
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+    await page.goto("/movies/watchlist")
+    await expect(page.getByRole("button", { name: "Movies" })).toBeVisible()
+    const movieBackground = await background()
+
+    await page.getByRole("button", { name: "TV" }).click()
+    await expect.poll(background).not.toBe(movieBackground)
+    // The bar around an installed app has to match the page.
+    await expect(themeColor).toHaveAttribute("content", toHex(await background()))
+
+    await page.getByRole("button", { name: "Movies" }).click()
+    await expect.poll(background).toBe(movieBackground)
+    await expect(themeColor).toHaveAttribute("content", toHex(movieBackground))
+  })
+
   test("media toggle preserves the active tab in the URL", async ({ page }) => {
     await page.goto("/")
     await expect(page).toHaveURL(/\/movies\/watchlist/, { timeout: 30000 })
@@ -650,6 +668,15 @@ test.describe("scrolling on a phone", () => {
     expect(await last.boundingBox()).toEqual(position)
   })
 })
+
+/** Convert a computed color such as "rgb(102, 0, 0)" to hex. */
+function toHex(
+  /** The color, as browsers report it. */
+  rgb: string,
+) {
+  const channels = rgb.match(/\d+/g) ?? []
+  return `#${channels.map(channel => Number(channel).toString(16).padStart(2, "0")).join("")}`
+}
 
 /** Build a watchlist export file with some movies, newest first. */
 function watchlistExport(
