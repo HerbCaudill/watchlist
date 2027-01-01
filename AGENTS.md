@@ -91,7 +91,7 @@ Discover takes TMDB's 200 most popular titles from the past 12 months, ranks the
 
 Both tabs show their titles in a `FilteredGrid`, which filters by genre and streaming service, sorts, and remembers the choices on the device. `useTitleInfo` looks up what that needs – genres, popularity, release date, and streaming services – with one TMDB request per title, so none of it is stored in hsync. It's cached for a day, apart from the 30-day media item cache, because titles come and go from streaming services.
 
-The family's services and country (Spain) are in `src/lib/constants.ts`. The streaming data is JustWatch's, and TMDB requires crediting JustWatch wherever it's shown (`JustWatchCredit`).
+The family's services and country (Spain) are in `src/lib/constants.ts`. The streaming data is JustWatch's, by way of TMDB. TMDB asks apps to credit JustWatch, but Herb chose to leave the credit out because this app is only for personal use.
 
 ### Invitations
 

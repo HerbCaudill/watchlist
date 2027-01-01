@@ -26,9 +26,4 @@ describe("StreamingInfo", () => {
     render(<StreamingInfo services={[]} />)
     expect(screen.getByText("Not streaming in Spain")).toBeInTheDocument()
   })
-
-  it("credits JustWatch", () => {
-    render(<StreamingInfo services={[netflixFixture]} />)
-    expect(screen.getByRole("link", { name: "JustWatch" })).toBeInTheDocument()
-  })
 })

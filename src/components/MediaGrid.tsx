@@ -1,4 +1,3 @@
-import { JustWatchCredit } from "@/components/JustWatchCredit"
 import { MediaCard } from "@/components/MediaCard"
 import type { InfoByTitle, MediaItem } from "@/types"
 
@@ -28,34 +27,27 @@ export function MediaGrid({
   }
 
   return (
-    <>
-      <div className="grid grid-cols-3 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
-        {items.map(item => (
-          <div
-            key={item.id}
-            className={onSelect ? "cursor-pointer" : undefined}
-            onClick={event => {
-              if ((event.target as HTMLElement).closest("button")) return
-              onSelect?.(item)
-            }}
-            role="article"
-          >
-            <MediaCard
-              item={item}
-              services={info?.get(item.id)?.services}
-              isOnWatchlist={watchlistIds.has(item.id)}
-              onAction={onAction}
-              onMarkWatched={onMarkWatched}
-            />
-          </div>
-        ))}
-      </div>
-      {info && (
-        <p className="mt-6 text-center">
-          <JustWatchCredit />
-        </p>
-      )}
-    </>
+    <div className="grid grid-cols-3 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
+      {items.map(item => (
+        <div
+          key={item.id}
+          className={onSelect ? "cursor-pointer" : undefined}
+          onClick={event => {
+            if ((event.target as HTMLElement).closest("button")) return
+            onSelect?.(item)
+          }}
+          role="article"
+        >
+          <MediaCard
+            item={item}
+            services={info?.get(item.id)?.services}
+            isOnWatchlist={watchlistIds.has(item.id)}
+            onAction={onAction}
+            onMarkWatched={onMarkWatched}
+          />
+        </div>
+      ))}
+    </div>
   )
 }
 
