@@ -50,32 +50,33 @@ describe("loadDiscoverItems", () => {
     expect(discoverTmdb).not.toHaveBeenCalled()
   })
 
-  it("ranks titles whose enrichment failed by their TMDB rating, and tries them again on the next load", async () => {
-    const candidate: MediaItem = {
-      ...tvShowFixture,
-      ratings: { tmdb: { score: 9, votes: 500 } },
-      normalizedScore: undefined,
-    }
-    mockCandidates([candidate], [movieFixture])
+  it("skips titles whose enrichment failed, and tries them again on the next load", async () => {
+    mockCandidates([movieFixture], [tvShowFixture])
     vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item =>
-      item.id === candidate.id ? Effect.fail(networkError) : Effect.succeed(item),
+      item.id === tvShowFixture.id ? Effect.fail(networkError) : Effect.succeed(item),
     )
 
-    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
-      movieFixture,
-      { ...candidate, normalizedScore: 80 },
-    ])
+    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([movieFixture])
     // It's good enough to show in the meantime.
-    expect(readDiscoverCache("movie", { allowExpired: true })).toHaveLength(2)
+    expect(readDiscoverCache("movie", { allowExpired: true })).toEqual([movieFixture])
 
-    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item =>
-      Effect.succeed(item.id === candidate.id ? tvShowFixture : item),
-    )
+    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item => Effect.succeed(item))
 
     await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
       tvShowFixture,
       movieFixture,
     ])
+  })
+
+  it("fails rather than give an empty list when nothing could be looked up", async () => {
+    writeDiscoverCache("movie", [movieFixture], { isComplete: false })
+    mockCandidates([movieFixture])
+    vi.mocked(getCachedEnrichedMediaItem).mockReturnValue(Effect.fail(networkError))
+
+    await expect(Effect.runPromise(Effect.flip(loadDiscoverItems("movie")))).resolves.toEqual(
+      networkError,
+    )
+    expect(readDiscoverCache("movie", { allowExpired: true })).toEqual([movieFixture])
   })
 })
 

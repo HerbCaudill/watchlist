@@ -3,15 +3,6 @@ import { calculateNormalizedScore } from "../calculateNormalizedScore"
 import type { Ratings } from "@/types"
 
 describe("calculateNormalizedScore", () => {
-  it("averages TMDB's user rating with the other sources", () => {
-    const ratings: Ratings = {
-      rottenTomatoes: { critics: 100 },
-      tmdb: { score: 7.2, votes: 192 },
-    }
-    // (100 + 72) / 2 = 86
-    expect(calculateNormalizedScore(ratings)).toBe(86)
-  })
-
   it("pulls a high score halfway to the typical score when it's the only one", () => {
     // (100 + 70) / 2 = 85
     expect(calculateNormalizedScore({ rottenTomatoes: { critics: 100 } })).toBe(85)
@@ -19,7 +10,7 @@ describe("calculateNormalizedScore", () => {
 
   it("pulls a low score halfway to the typical score when it's the only one", () => {
     // (20 + 70) / 2 = 45
-    expect(calculateNormalizedScore({ tmdb: { score: 2, votes: 500 } })).toBe(45)
+    expect(calculateNormalizedScore({ imdb: { score: 2, votes: 500 } })).toBe(45)
   })
 
   it("averages three sources", () => {

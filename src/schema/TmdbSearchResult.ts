@@ -1,5 +1,4 @@
 import { Schema } from "effect"
-import { getTmdbRatings } from "@/schema/getTmdbRatings"
 import type { MediaItem } from "@/types"
 
 /** The base URL for TMDB poster images at the w500 size. */
@@ -12,8 +11,6 @@ const TmdbMovieResult = Schema.Struct({
   release_date: Schema.String,
   poster_path: Schema.NullOr(Schema.String),
   overview: Schema.String,
-  vote_average: Schema.optional(Schema.Number),
-  vote_count: Schema.optional(Schema.Number),
 })
 
 /** Schema for the full response from TMDB's `/search/movie` endpoint. */
@@ -34,8 +31,6 @@ const TmdbTvResult = Schema.Struct({
   first_air_date: Schema.String,
   poster_path: Schema.NullOr(Schema.String),
   overview: Schema.String,
-  vote_average: Schema.optional(Schema.Number),
-  vote_count: Schema.optional(Schema.Number),
 })
 
 /** Schema for the full response from TMDB's `/search/tv` endpoint. */
@@ -75,7 +70,7 @@ const buildPosterUrl = (
 
 /**
  * Convert a decoded TMDB movie search response into an array of MediaItems.
- * They only have TMDB's own user rating; the others come from OMDB enrichment.
+ * Ratings are left empty; they come from OMDB enrichment.
  */
 export const tmdbMovieResultsToMediaItems = (
   /** The decoded movie search response. */
@@ -89,13 +84,13 @@ export const tmdbMovieResultsToMediaItems = (
     posterUrl: buildPosterUrl(result.poster_path),
     mediaType: "movie" as const,
     overview: result.overview || undefined,
-    ratings: getTmdbRatings(result),
+    ratings: {},
   }))
 }
 
 /**
  * Convert a decoded TMDB TV search response into an array of MediaItems.
- * They only have TMDB's own user rating; the others come from OMDB enrichment.
+ * Ratings are left empty; they come from OMDB enrichment.
  */
 export const tmdbTvResultsToMediaItems = (
   /** The decoded TV search response. */
@@ -109,6 +104,6 @@ export const tmdbTvResultsToMediaItems = (
     posterUrl: buildPosterUrl(result.poster_path),
     mediaType: "tv" as const,
     overview: result.overview || undefined,
-    ratings: getTmdbRatings(result),
+    ratings: {},
   }))
 }

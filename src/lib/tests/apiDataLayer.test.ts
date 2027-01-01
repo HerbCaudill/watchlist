@@ -174,22 +174,31 @@ describe("Effect data layer", () => {
     expect(fetch).toHaveBeenCalledTimes(3)
   })
 
-  it("rescores a cached title with its latest TMDB rating, without looking it up again", async () => {
+  it("rescores a cached title without looking it up again", async () => {
     writeCache(
       getMediaItemCacheKey(bareMovie),
       { ...bareMovie, ratings: { rottenTomatoes: { critics: 100 } }, normalizedScore: 100 },
       { version: MEDIA_ITEM_CACHE_VERSION, ttlMs: 60_000 },
     )
 
+    const result = await Effect.runPromise(getCachedEnrichedMediaItem(bareMovie))
+
+    expect(result.normalizedScore).toBe(85)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("falls back on a title's old ratings when it can't be looked up again", async () => {
+    writeCache(
+      getMediaItemCacheKey(bareMovie),
+      { ...bareMovie, ratings: { rottenTomatoes: { critics: 100 } } },
+      { version: MEDIA_ITEM_CACHE_VERSION, ttlMs: 0 },
+    )
+    vi.mocked(fetch).mockResolvedValue({ ok: false, status: 401 } as Response)
+
     const result = await Effect.runPromise(
-      getCachedEnrichedMediaItem({ ...bareMovie, ratings: { tmdb: { score: 7.2, votes: 192 } } }),
+      getCachedEnrichedMediaItem(bareMovie, { omdbApiKey: "omdb-key", tmdbApiKey: "tmdb-key" }),
     )
 
-    expect(result.ratings).toEqual({
-      rottenTomatoes: { critics: 100 },
-      tmdb: { score: 7.2, votes: 192 },
-    })
-    expect(result.normalizedScore).toBe(86)
-    expect(fetch).not.toHaveBeenCalled()
+    expect(result.ratings).toEqual({ rottenTomatoes: { critics: 100 } })
   })
 })

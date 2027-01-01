@@ -1,5 +1,4 @@
 import { Schema } from "effect"
-import { getTmdbRatings } from "@/schema/getTmdbRatings"
 import type { MediaItem } from "@/types"
 
 /** The base URL for TMDB poster images at the w500 size. */
@@ -12,8 +11,6 @@ export const TmdbMovieDetailResponse = Schema.Struct({
   release_date: Schema.String,
   poster_path: Schema.NullOr(Schema.String),
   overview: Schema.String,
-  vote_average: Schema.optional(Schema.Number),
-  vote_count: Schema.optional(Schema.Number),
 })
 
 /** Schema for the response from TMDB's `/tv/{id}` endpoint. */
@@ -23,8 +20,6 @@ export const TmdbTvDetailResponse = Schema.Struct({
   first_air_date: Schema.String,
   poster_path: Schema.NullOr(Schema.String),
   overview: Schema.String,
-  vote_average: Schema.optional(Schema.Number),
-  vote_count: Schema.optional(Schema.Number),
 })
 
 /**
@@ -63,7 +58,7 @@ export const tmdbMovieDetailToMediaItem = (
   posterUrl: buildPosterUrl(response.poster_path),
   mediaType: "movie",
   overview: response.overview || undefined,
-  ratings: getTmdbRatings(response),
+  ratings: {},
 })
 
 /** Convert a decoded TMDB TV detail response into a MediaItem. */
@@ -78,5 +73,5 @@ export const tmdbTvDetailToMediaItem = (
   posterUrl: buildPosterUrl(response.poster_path),
   mediaType: "tv",
   overview: response.overview || undefined,
-  ratings: getTmdbRatings(response),
+  ratings: {},
 })

@@ -1,5 +1,4 @@
-import { Effect } from "@/lib/effect"
-import { calculateNormalizedScore } from "@/lib/calculateNormalizedScore"
+import { Effect, Result } from "@/lib/effect"
 import { dedupeDiscoverItems } from "@/lib/dedupeDiscoverItems"
 import { discoverTmdb } from "@/lib/discoverTmdb"
 import { getCachedEnrichedMediaItem } from "@/lib/getCachedEnrichedMediaItem"
@@ -7,8 +6,8 @@ import { getDiscoverDateWindow } from "@/lib/getDiscoverDateWindow"
 import { rankDiscoverItems } from "@/lib/rankDiscoverItems"
 import { readDiscoverCache } from "@/lib/readDiscoverCache"
 import { writeDiscoverCache } from "@/lib/writeDiscoverCache"
-import type { ApiError, ApiKeys } from "@/lib/apiTypes"
-import type { MediaItem, MediaType } from "@/types"
+import type { ApiKeys } from "@/lib/apiTypes"
+import type { MediaType } from "@/types"
 
 /** Load the ranked Discover list from cache or from fresh TMDB candidates plus enrichment. */
 export function loadDiscoverItems(
@@ -28,19 +27,20 @@ export function loadDiscoverItems(
       { concurrency: CONCURRENCY },
     )
     const candidates = dedupeDiscoverItems(pages.flat())
-    const enriched = yield* Effect.forEach(candidates, enrichCandidate(keys), {
-      concurrency: CONCURRENCY,
-    })
-    // When OMDB's daily limit runs out, nearly every lookup fails. TMDB's rating came with the
-    // candidates, so rank those titles by that alone rather than leave them out.
-    const ranked = rankDiscoverItems(
-      candidates.map((item, i) => enriched[i] ?? scoreCandidate(item)),
+    const lookups = yield* Effect.forEach(
+      candidates,
+      item => Effect.result(getCachedEnrichedMediaItem(item, keys)),
+      { concurrency: CONCURRENCY },
     )
+    const ranked = rankDiscoverItems(lookups.filter(Result.isSuccess).map(({ success }) => success))
+
+    // Once OMDB's daily limit runs out, every lookup fails. An empty list would say nothing's new.
+    const failed = lookups.find(Result.isFailure)
+    if (failed && ranked.length === 0) return yield* Effect.fail(failed.failure)
 
     // If any lookups failed, the list will do for now, but try again next time. The titles that
     // succeeded are cached individually, so only the missing ones are looked up again.
-    const isComplete = !enriched.includes(null)
-    if (isComplete || ranked.length > 0) writeDiscoverCache(mediaType, ranked, { isComplete })
+    writeDiscoverCache(mediaType, ranked, { isComplete: !failed })
     return ranked
   })
 }
@@ -50,26 +50,3 @@ const CANDIDATE_PAGES = 10
 
 /** How many requests or titles to work on at once. */
 const CONCURRENCY = 10
-
-/** Score a candidate by the ratings it came with. */
-function scoreCandidate(
-  /** The candidate, as TMDB listed it. */
-  item: MediaItem,
-): MediaItem {
-  return { ...item, normalizedScore: calculateNormalizedScore(item.ratings) }
-}
-
-/** Build a cache-aware enrichment effect that gives null for a candidate whose lookup fails. */
-function enrichCandidate(
-  /** Optional explicit API keys for tests and compatibility. */
-  keys?: ApiKeys,
-): (item: MediaItem) => Effect.Effect<MediaItem | null, never> {
-  return item =>
-    Effect.catch(
-      getCachedEnrichedMediaItem(item, {
-        tmdbApiKey: keys?.tmdbApiKey,
-        omdbApiKey: keys?.omdbApiKey,
-      }),
-      (_error: ApiError) => Effect.succeed(null),
-    )
-}

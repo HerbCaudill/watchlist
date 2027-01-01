@@ -11,7 +11,6 @@ export interface Ratings {
   rottenTomatoes?: { critics: number; audience?: number }
   metacritic?: number
   imdb?: { score: number; votes: number }
-  tmdb?: { score: number; votes: number }
 }
 
 /** A movie or TV show with metadata, poster, and ratings. */

@@ -150,7 +150,7 @@ describe("TmdbSearchResult", () => {
       expect(first.overview).toBe(
         "A ticking-Loss bomb insomniac and a slippery soap salesman channel primal male aggression into a shocking new form of therapy.",
       )
-      expect(first.ratings).toEqual({ tmdb: { score: 8.4, votes: 26280 } })
+      expect(first.ratings).toEqual({})
       expect(first.normalizedScore).toBeUndefined()
     })
 
@@ -182,7 +182,7 @@ describe("TmdbSearchResult", () => {
       expect(first.posterUrl).toBe("https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg")
       expect(first.mediaType).toBe("tv")
       expect(first.overview).toContain("Walter White")
-      expect(first.ratings).toEqual({ tmdb: { score: 8.9, votes: 12000 } })
+      expect(first.ratings).toEqual({})
     })
 
     it("handles empty first_air_date as undefined year", () => {

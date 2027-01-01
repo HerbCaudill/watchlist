@@ -12,14 +12,13 @@ const meta: Meta<typeof RatingsBar> = {
 export default meta
 type Story = StoryObj<typeof RatingsBar>
 
-/** All four rating sources present. */
+/** All three rating sources present. */
 export const AllRatings: Story = {
   args: {
     ratings: {
       rottenTomatoes: { critics: 92, audience: 88 },
       metacritic: 75,
       imdb: { score: 8.5, votes: 1200000 },
-      tmdb: { score: 8.2, votes: 24000 },
     },
   },
 }

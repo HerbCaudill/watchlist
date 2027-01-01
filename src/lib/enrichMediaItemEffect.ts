@@ -13,14 +13,13 @@ export function enrichMediaItemEffect(
   keys: ApiKeys = {},
 ) {
   return Effect.gen(function* () {
-    const { omdbRatings, trailerKey } = yield* Effect.all(
+    const { ratings, trailerKey } = yield* Effect.all(
       {
-        omdbRatings: fetchRatingsEffect(item, keys),
+        ratings: fetchRatingsEffect(item, keys),
         trailerKey: fetchTmdbTrailerEffect(item.tmdbId, item.mediaType, keys.tmdbApiKey),
       },
       { concurrency: "unbounded" },
     )
-    const ratings = { ...item.ratings, ...omdbRatings }
     return { ...item, ratings, normalizedScore: calculateNormalizedScore(ratings), trailerKey }
   })
 }

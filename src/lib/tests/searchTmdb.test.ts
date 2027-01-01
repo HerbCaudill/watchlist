@@ -119,7 +119,7 @@ describe("searchTmdb", () => {
       posterUrl: "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
       mediaType: "movie",
       overview: "An insomniac office worker and a soap salesman build a global organization.",
-      ratings: { tmdb: { score: 8.4, votes: 26280 } },
+      ratings: {},
     })
   })
 
@@ -140,7 +140,7 @@ describe("searchTmdb", () => {
       posterUrl: "https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg",
       mediaType: "tv",
       overview: "A chemistry teacher diagnosed with cancer turns to making meth.",
-      ratings: { tmdb: { score: 8.9, votes: 12000 } },
+      ratings: {},
     })
   })
 

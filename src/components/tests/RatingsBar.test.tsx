@@ -52,12 +52,6 @@ describe("RatingsBar", () => {
     expect(screen.queryByText("Metacritic")).not.toBeInTheDocument()
   })
 
-  it("renders TMDB's user rating", () => {
-    render(<RatingsBar ratings={{ tmdb: { score: 7, votes: 192 } }} />)
-    expect(screen.getByText("TMDB")).toBeInTheDocument()
-    expect(screen.getByText("7.0")).toBeInTheDocument()
-  })
-
   it("renders nothing when no ratings are present", () => {
     const ratings: Ratings = {}
     const { container } = render(<RatingsBar ratings={ratings} />)

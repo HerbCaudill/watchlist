@@ -4,7 +4,7 @@ import type { Ratings } from "@/types"
 /** Display a row of RatingDisplay components for each available rating source. */
 export function RatingsBar({ ratings }: Props) {
   return (
-    <div className="flex items-start gap-4 sm:gap-6">
+    <div className="flex items-start gap-6">
       {ratings.rottenTomatoes && (
         <RatingDisplay
           label="RT Critics"
@@ -24,13 +24,6 @@ export function RatingsBar({ ratings }: Props) {
           label="IMDb"
           value={`${ratings.imdb.score}`}
           score={ratings.imdb.score * 10}
-        />
-      )}
-      {ratings.tmdb && (
-        <RatingDisplay
-          label="TMDB"
-          value={ratings.tmdb.score.toFixed(1)}
-          score={ratings.tmdb.score * 10}
         />
       )}
     </div>
