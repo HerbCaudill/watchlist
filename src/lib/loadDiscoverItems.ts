@@ -1,4 +1,5 @@
 import { Effect } from "@/lib/effect"
+import { calculateNormalizedScore } from "@/lib/calculateNormalizedScore"
 import { dedupeDiscoverItems } from "@/lib/dedupeDiscoverItems"
 import { discoverTmdb } from "@/lib/discoverTmdb"
 import { getCachedEnrichedMediaItem } from "@/lib/getCachedEnrichedMediaItem"
@@ -30,10 +31,14 @@ export function loadDiscoverItems(
     const enriched = yield* Effect.forEach(candidates, enrichCandidate(keys), {
       concurrency: CONCURRENCY,
     })
-    const ranked = rankDiscoverItems(enriched.filter(item => item != null))
+    // When OMDB's daily limit runs out, nearly every lookup fails. TMDB's rating came with the
+    // candidates, so rank those titles by that alone rather than leave them out.
+    const ranked = rankDiscoverItems(
+      candidates.map((item, i) => enriched[i] ?? scoreCandidate(item)),
+    )
 
-    // If any lookups failed, perhaps because OMDB's daily limit ran out, try again next time. The
-    // titles that succeeded are cached individually, so only the missing ones are looked up again.
+    // If any lookups failed, try again next time. The titles that succeeded are cached individually,
+    // so only the missing ones are looked up again.
     if (!enriched.includes(null)) writeDiscoverCache(mediaType, window, ranked)
     return ranked
   })
@@ -45,7 +50,15 @@ const CANDIDATE_PAGES = 10
 /** How many requests or titles to work on at once. */
 const CONCURRENCY = 10
 
-/** Build a cache-aware enrichment effect that skips failed candidate enrichments. */
+/** Score a candidate by the ratings it came with. */
+function scoreCandidate(
+  /** The candidate, as TMDB listed it. */
+  item: MediaItem,
+): MediaItem {
+  return { ...item, normalizedScore: calculateNormalizedScore(item.ratings) }
+}
+
+/** Build a cache-aware enrichment effect that gives null for a candidate whose lookup fails. */
 function enrichCandidate(
   /** Optional explicit API keys for tests and compatibility. */
   keys?: ApiKeys,

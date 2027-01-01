@@ -87,7 +87,7 @@ TMDB's own user rating comes with the results we already fetch, and counts once 
 
 The `watchlist.items` collection also keeps titles someone has watched or rated that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has watched or rated it. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` for what the current person has watched.
 
-Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist or watched by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one.
+Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist or watched by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one. When a title's lookup fails, usually because that limit ran out, it's ranked by its TMDB rating alone and looked up again on the next load.
 
 ### Filters and streaming services
 

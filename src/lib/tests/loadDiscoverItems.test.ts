@@ -50,15 +50,25 @@ describe("loadDiscoverItems", () => {
     expect(discoverTmdb).not.toHaveBeenCalled()
   })
 
-  it("skips titles whose enrichment failed, and tries them again on the next load", async () => {
-    mockCandidates([movieFixture], [tvShowFixture])
+  it("ranks titles whose enrichment failed by their TMDB rating, and tries them again on the next load", async () => {
+    const candidate: MediaItem = {
+      ...tvShowFixture,
+      ratings: { tmdb: { score: 9, votes: 500 } },
+      normalizedScore: undefined,
+    }
+    mockCandidates([candidate], [movieFixture])
     vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item =>
-      item.id === tvShowFixture.id ? Effect.fail(networkError) : Effect.succeed(item),
+      item.id === candidate.id ? Effect.fail(networkError) : Effect.succeed(item),
     )
 
-    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([movieFixture])
+    await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
+      movieFixture,
+      { ...candidate, normalizedScore: 80 },
+    ])
 
-    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item => Effect.succeed(item))
+    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item =>
+      Effect.succeed(item.id === candidate.id ? tvShowFixture : item),
+    )
 
     await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
       tvShowFixture,
