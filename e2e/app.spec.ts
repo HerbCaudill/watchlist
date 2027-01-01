@@ -113,19 +113,22 @@ const mockTmdbTrailerResponse = {
 }
 
 /**
- * Mock TMDB streaming availability response.
+ * What TMDB adds to a detail response for filtering and sorting.
  */
-const mockTmdbWatchProvidersResponse = {
-  id: 550,
-  results: {
-    ES: {
-      flatrate: [
-        {
-          provider_id: 8,
-          provider_name: "Netflix",
-          logo_path: "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
-        },
-      ],
+const mockTitleInfo = {
+  genres: [{ id: 18, name: "Drama" }],
+  popularity: 10,
+  "watch/providers": {
+    results: {
+      ES: {
+        flatrate: [
+          {
+            provider_id: 8,
+            provider_name: "Netflix",
+            logo_path: "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+          },
+        ],
+      },
     },
   },
 }
@@ -173,17 +176,19 @@ async function mockApis(page: Page) {
       return
     }
 
-    await route.fulfill({ json: mockTmdbMovieDetailResponse })
+    const isMatrix = route.request().url().includes("/movie/551?")
+    await route.fulfill({
+      json: {
+        ...mockTmdbMovieDetailResponse,
+        ...mockTitleInfo,
+        ...(isMatrix && { genres: [{ id: 878, name: "Science Fiction" }] }),
+      },
+    })
   })
 
   // Mock TMDB external IDs endpoint. Registered last so it wins over the movie detail route.
   await page.route("**/api.themoviedb.org/3/**/external_ids**", async route => {
     await route.fulfill({ json: { id: 550, imdb_id: "tt0137523" } })
-  })
-
-  // Mock TMDB streaming availability
-  await page.route("**/api.themoviedb.org/3/**/watch/providers**", async route => {
-    await route.fulfill({ json: mockTmdbWatchProvidersResponse })
   })
 
   // Mock OMDB
@@ -366,6 +371,24 @@ test.describe("search flow", () => {
     await searchInput.press("Enter")
 
     await expect(page.getByText("No results", { exact: true })).toBeVisible()
+  })
+})
+
+test.describe("Discover filters", () => {
+  test("filters by genre, and keeps the filter when coming back from a title", async ({ page }) => {
+    await mockApis(page)
+    await page.goto("/movies/discover")
+    const fightClub = page.getByRole("article").filter({ hasText: "Fight Club" })
+    const matrix = page.getByRole("article").filter({ hasText: "The Matrix" })
+    await expect(fightClub).toBeVisible({ timeout: 30000 })
+
+    await page.getByRole("combobox", { name: "Genre" }).selectOption("Science Fiction")
+    await expect(fightClub).not.toBeVisible()
+
+    await matrix.click()
+    await page.getByLabel("Back").click()
+    await expect(matrix).toBeVisible()
+    await expect(fightClub).not.toBeVisible()
   })
 })
 

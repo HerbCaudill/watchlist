@@ -49,5 +49,38 @@ export interface StreamingService {
   logoUrl: string
 }
 
-/** The services that stream each title, by media item ID. Titles not looked up yet are missing. */
-export type StreamingByTitle = ReadonlyMap<string, StreamingService[]>
+/** A genre, as TMDB defines them. Movies and TV shows have different ones. */
+export interface Genre {
+  /** TMDB's ID for the genre. */
+  id: number
+  /** Display name. */
+  name: string
+}
+
+/** What a title can be filtered and sorted by, besides its score. */
+export interface TitleInfo {
+  /** The title's genres. */
+  genres: Genre[]
+  /** How popular it is on TMDB at the moment. */
+  popularity: number
+  /** When it came out, or started, in YYYY-MM-DD format. */
+  releaseDate?: string
+  /** Every subscription service that streams it in our country. */
+  services: StreamingService[]
+}
+
+/** Each title's info, by media item ID. Titles not looked up yet are missing. */
+export type InfoByTitle = ReadonlyMap<string, TitleInfo>
+
+/** An order to sort titles in. `added` is the order they were added to the watchlist, latest first. */
+export type SortOrder = "added" | "score" | "popular" | "newest" | "title"
+
+/** How a list of titles is filtered and sorted. */
+export interface TitleFilters {
+  /** ID of the only genre to show, or null for all of them. */
+  genre: number | null
+  /** ID of the only streaming service to show, `mine` for any we have, or `any` for everything. */
+  service: number | "mine" | "any"
+  /** The order to show titles in. */
+  sort: SortOrder
+}

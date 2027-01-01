@@ -87,9 +87,11 @@ The `watchlist.items` collection also keeps titles someone has watched or rated 
 
 Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist or watched by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one.
 
-### Streaming services
+### Filters and streaming services
 
-Cards and the detail page show which of the family's services stream a title in Spain. The services and country are in `src/lib/constants.ts`. The data is JustWatch's, from TMDB's watch providers endpoint, and TMDB requires crediting JustWatch wherever it's shown (`JustWatchCredit`). It's cached for a day, apart from the 30-day media item cache, because titles come and go.
+Both tabs show their titles in a `FilteredGrid`, which filters by genre and streaming service, sorts, and remembers the choices on the device. `useTitleInfo` looks up what that needs – genres, popularity, release date, and streaming services – with one TMDB request per title, so none of it is stored in hsync. It's cached for a day, apart from the 30-day media item cache, because titles come and go from streaming services.
+
+The family's services and country (Spain) are in `src/lib/constants.ts`. The streaming data is JustWatch's, and TMDB requires crediting JustWatch wherever it's shown (`JustWatchCredit`).
 
 ### Invitations
 

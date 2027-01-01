@@ -28,16 +28,14 @@ export function MediaCard({
       <div className="relative">
         <PosterImage src={item.posterUrl} alt={item.title} size="full" />
 
-        {item.normalizedScore != null && (
-          <div className="absolute bottom-1.5 left-1.5">
-            <ScoreBadge score={item.normalizedScore} size="sm" />
+        {/* On a narrow poster, logos that don't fit beside the score wrap to a row above. */}
+        <div className="absolute inset-x-1.5 bottom-1.5 flex items-end gap-1">
+          {item.normalizedScore != null && <ScoreBadge score={item.normalizedScore} size="sm" />}
+          <div className="ml-auto flex flex-wrap-reverse justify-end gap-1">
+            {getMyServices(services).map(service => (
+              <ServiceLogo key={service.id} service={service} />
+            ))}
           </div>
-        )}
-
-        <div className="absolute right-1.5 bottom-1.5 flex gap-1">
-          {getMyServices(services).map(service => (
-            <ServiceLogo key={service.id} service={service} />
-          ))}
         </div>
 
         {onAction && (

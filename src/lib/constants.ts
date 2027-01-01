@@ -22,8 +22,8 @@ export const MY_STREAMING_SERVICES = [
   { id: 350, name: "Apple TV+" },
 ]
 
-/** The current version of cached streaming services. */
-export const STREAMING_CACHE_VERSION = 1
+/** The current version of cached title info. */
+export const TITLE_INFO_CACHE_VERSION = 1
 
-/** The streaming services TTL in milliseconds. Titles come and go, so it's short. */
-export const STREAMING_CACHE_TTL_MS = 24 * 60 * 60 * 1_000
+/** The title info TTL in milliseconds. Titles come and go from streaming services, so it's short. */
+export const TITLE_INFO_CACHE_TTL_MS = 24 * 60 * 60 * 1_000
