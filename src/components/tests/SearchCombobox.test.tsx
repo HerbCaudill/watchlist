@@ -33,6 +33,11 @@ function renderWithDropdown(overrides: Partial<typeof defaultProps> = {}) {
 }
 
 describe("SearchCombobox", () => {
+  it("focuses the search input on first render", () => {
+    render(<SearchCombobox {...defaultProps} query="" results={[]} />)
+    expect(screen.getByPlaceholderText("Search movies & TV shows...")).toHaveFocus()
+  })
+
   describe("add to watchlist button", () => {
     it("shows an add button for items NOT on the watchlist", () => {
       renderWithDropdown({ watchlistIds: new Set<string>() })
