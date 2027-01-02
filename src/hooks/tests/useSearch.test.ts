@@ -6,12 +6,12 @@ vi.mock("@/lib/searchTmdb", () => ({
   searchTmdb: vi.fn(),
 }))
 
-vi.mock("@/lib/enrichMediaItem", () => ({
-  enrichMediaItem: vi.fn(),
+vi.mock("@/lib/enrichMediaItems", () => ({
+  enrichMediaItems: vi.fn(),
 }))
 
 import { searchTmdb } from "@/lib/searchTmdb"
-import { enrichMediaItem } from "@/lib/enrichMediaItem"
+import { enrichMediaItems } from "@/lib/enrichMediaItems"
 import { useSearch } from "../useSearch"
 
 /** A bare movie item as returned by TMDB search (no ratings). */
@@ -108,10 +108,7 @@ describe("useSearch", () => {
       if (mediaType === "movie") return [bareMovie]
       return [bareTvShow]
     })
-    vi.mocked(enrichMediaItem).mockImplementation(async (item: MediaItem) => {
-      if (item.mediaType === "movie") return enrichedMovie
-      return enrichedTvShow
-    })
+    vi.mocked(enrichMediaItems).mockResolvedValue([enrichedMovie, enrichedTvShow])
 
     const { result } = renderHook(() => useSearch())
 
@@ -137,8 +134,8 @@ describe("useSearch", () => {
       if (mediaType === "movie") return [bareMovie]
       return [bareTvShow]
     })
-    vi.mocked(enrichMediaItem).mockImplementation(
-      () => new Promise(resolve => setTimeout(() => resolve(enrichedMovie), 100)),
+    vi.mocked(enrichMediaItems).mockImplementation(
+      () => new Promise(resolve => setTimeout(() => resolve([enrichedMovie, enrichedTvShow]), 100)),
     )
 
     const { result } = renderHook(() => useSearch())
@@ -159,15 +156,12 @@ describe("useSearch", () => {
     expect(result.current.tvResults[0].ratings).toEqual({})
   })
 
-  it("enriches results in the background and updates as they come in", async () => {
+  it("enriches results in the background and updates them", async () => {
     vi.mocked(searchTmdb).mockImplementation(async (_query, mediaType) => {
       if (mediaType === "movie") return [bareMovie]
       return [bareTvShow]
     })
-    vi.mocked(enrichMediaItem).mockImplementation(async (item: MediaItem) => {
-      if (item.mediaType === "movie") return enrichedMovie
-      return enrichedTvShow
-    })
+    vi.mocked(enrichMediaItems).mockResolvedValue([enrichedMovie, enrichedTvShow])
 
     const { result } = renderHook(() => useSearch())
 
@@ -193,7 +187,7 @@ describe("useSearch", () => {
       if (mediaType === "movie") return [bareMovie]
       return []
     })
-    vi.mocked(enrichMediaItem).mockResolvedValue(enrichedMovie)
+    vi.mocked(enrichMediaItems).mockResolvedValue([enrichedMovie])
 
     const { result } = renderHook(() => useSearch())
 
@@ -229,18 +223,15 @@ describe("useSearch", () => {
 
     expect(result.current.movieResults).toEqual([])
     expect(result.current.tvResults).toEqual([])
-    expect(enrichMediaItem).not.toHaveBeenCalled()
+    expect(enrichMediaItems).not.toHaveBeenCalled()
   })
 
-  it("handles enrichment failure gracefully, keeping the unenriched item", async () => {
+  it("keeps a result as it is when it can't be enriched", async () => {
     vi.mocked(searchTmdb).mockImplementation(async (_query, mediaType) => {
       if (mediaType === "movie") return [bareMovie]
       return [bareTvShow]
     })
-    vi.mocked(enrichMediaItem).mockImplementation(async (item: MediaItem) => {
-      if (item.mediaType === "movie") throw new Error("OMDB down")
-      return enrichedTvShow
-    })
+    vi.mocked(enrichMediaItems).mockResolvedValue([bareMovie, enrichedTvShow])
 
     const { result } = renderHook(() => useSearch())
 
@@ -280,10 +271,7 @@ describe("useSearch", () => {
       if (mediaType === "movie") return [bareMovie]
       return [bareTvShow]
     })
-    vi.mocked(enrichMediaItem).mockImplementation(async (item: MediaItem) => {
-      if (item.mediaType === "movie") return enrichedMovie
-      return enrichedTvShow
-    })
+    vi.mocked(enrichMediaItems).mockResolvedValue([enrichedMovie, enrichedTvShow])
 
     const { result } = renderHook(() => useSearch())
 

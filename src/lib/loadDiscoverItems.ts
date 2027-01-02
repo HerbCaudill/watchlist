@@ -1,7 +1,7 @@
 import { Effect, Result } from "@/lib/effect"
 import { dedupeDiscoverItems } from "@/lib/dedupeDiscoverItems"
 import { discoverTmdb } from "@/lib/discoverTmdb"
-import { getCachedEnrichedMediaItem } from "@/lib/getCachedEnrichedMediaItem"
+import { getCachedEnrichedMediaItems } from "@/lib/getCachedEnrichedMediaItems"
 import { getDiscoverDateWindow } from "@/lib/getDiscoverDateWindow"
 import { rankDiscoverItems } from "@/lib/rankDiscoverItems"
 import { readDiscoverCache } from "@/lib/readDiscoverCache"
@@ -27,14 +27,10 @@ export function loadDiscoverItems(
       { concurrency: CONCURRENCY },
     )
     const candidates = dedupeDiscoverItems(pages.flat())
-    const lookups = yield* Effect.forEach(
-      candidates,
-      item => Effect.result(getCachedEnrichedMediaItem(item, keys)),
-      { concurrency: CONCURRENCY },
-    )
+    const lookups = yield* getCachedEnrichedMediaItems(candidates, keys)
     const ranked = rankDiscoverItems(lookups.filter(Result.isSuccess).map(({ success }) => success))
 
-    // Once OMDB's daily limit runs out, every lookup fails. An empty list would say nothing's new.
+    // If MDBList is down, every lookup fails. An empty list would say nothing's new.
     const failed = lookups.find(Result.isFailure)
     if (failed && ranked.length === 0) return yield* Effect.fail(failed.failure)
 
@@ -48,5 +44,5 @@ export function loadDiscoverItems(
 /** How many pages of 20 titles to consider, most popular first. */
 const CANDIDATE_PAGES = 10
 
-/** How many requests or titles to work on at once. */
+/** How many pages to request at once. */
 const CONCURRENCY = 10

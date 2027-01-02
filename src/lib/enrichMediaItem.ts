@@ -1,11 +1,12 @@
 import { Effect } from "@/lib/effect"
-import { getCachedEnrichedMediaItem } from "@/lib/getCachedEnrichedMediaItem"
+import { getCachedEnrichedMediaItems } from "@/lib/getCachedEnrichedMediaItems"
 import type { MediaItem } from "@/types"
 
-/** Enrich a `MediaItem` with OMDB ratings, a normalized score, and a trailer key. */
+/** Look up a media item's ratings, score, and trailer. Rejects if that fails. */
 export async function enrichMediaItem(
   /** The media item to enrich. */
   item: MediaItem,
 ): Promise<MediaItem> {
-  return Effect.runPromise(getCachedEnrichedMediaItem(item))
+  const [result] = await Effect.runPromise(getCachedEnrichedMediaItems([item]))
+  return Effect.runPromise(Effect.fromResult(result))
 }

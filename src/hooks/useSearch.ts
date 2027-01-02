@@ -1,12 +1,12 @@
 import { useCallback, useState } from "react"
 import type { MediaItem } from "@/types"
 import { searchTmdb } from "@/lib/searchTmdb"
-import { enrichMediaItem } from "@/lib/enrichMediaItem"
+import { enrichMediaItems } from "@/lib/enrichMediaItems"
 
 /**
- * Hook for searching movies and TV shows via TMDB, with background OMDB enrichment.
+ * Hook for searching movies and TV shows via TMDB, with ratings looked up in the background.
  * Searches both movies and TV shows in parallel, returning separate result lists.
- * Results appear immediately (unenriched), then update as enrichment data arrives.
+ * Results appear immediately (unenriched), then update once their ratings arrive.
  */
 export function useSearch() {
   const [query, setQuery] = useState("")
@@ -28,26 +28,16 @@ export function useSearch() {
     setMovieResults(movies)
     setTvResults(tvShows)
 
-    const allItems = [
-      ...movies.map((item, index) => ({ item, index, setter: setMovieResults })),
-      ...tvShows.map((item, index) => ({ item, index, setter: setTvResults })),
-    ]
-
-    if (allItems.length === 0) {
-      setIsLoading(false)
-      return
+    const found = [...movies, ...tvShows]
+    if (found.length > 0) {
+      const enriched = new Map((await enrichMediaItems(found)).map(item => [item.id, item]))
+      /** Swap in the enriched results, unless another search has replaced them. */
+      const update = (/** The results shown now. */ results: MediaItem[]) =>
+        results.map(item => enriched.get(item.id) ?? item)
+      setMovieResults(update)
+      setTvResults(update)
     }
 
-    const enrichmentPromises = allItems.map(async ({ item, index, setter }) => {
-      try {
-        const enriched = await enrichMediaItem(item)
-        setter(prev => prev.map((r, i) => (i === index ? enriched : r)))
-      } catch {
-        // Keep the unenriched item on failure
-      }
-    })
-
-    await Promise.all(enrichmentPromises)
     setIsLoading(false)
   }, [query])
 

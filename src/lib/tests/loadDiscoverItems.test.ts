@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { Effect } from "@/lib/effect"
+import { Effect, Result } from "@/lib/effect"
 import { readDiscoverCache } from "@/lib/readDiscoverCache"
 import { writeDiscoverCache } from "@/lib/writeDiscoverCache"
 import { movieFixture, tvShowFixture } from "@/lib/fixtures"
@@ -10,12 +10,12 @@ vi.mock("@/lib/discoverTmdb", () => ({
   discoverTmdb: vi.fn(),
 }))
 
-vi.mock("@/lib/getCachedEnrichedMediaItem", () => ({
-  getCachedEnrichedMediaItem: vi.fn(),
+vi.mock("@/lib/getCachedEnrichedMediaItems", () => ({
+  getCachedEnrichedMediaItems: vi.fn(),
 }))
 
 import { discoverTmdb } from "@/lib/discoverTmdb"
-import { getCachedEnrichedMediaItem } from "@/lib/getCachedEnrichedMediaItem"
+import { getCachedEnrichedMediaItems } from "@/lib/getCachedEnrichedMediaItems"
 import { loadDiscoverItems } from "@/lib/loadDiscoverItems"
 
 /** A typed network error used to simulate failed enrichment. */
@@ -40,7 +40,9 @@ describe("loadDiscoverItems", () => {
 
   it("ranks every candidate and caches the list", async () => {
     mockCandidates([movieFixture], [tvShowFixture])
-    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item => Effect.succeed(item))
+    vi.mocked(getCachedEnrichedMediaItems).mockImplementation(items =>
+      Effect.succeed(items.map(item => Result.succeed(item))),
+    )
 
     const ranked = [tvShowFixture, movieFixture]
     await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual(ranked)
@@ -52,15 +54,21 @@ describe("loadDiscoverItems", () => {
 
   it("skips titles whose enrichment failed, and tries them again on the next load", async () => {
     mockCandidates([movieFixture], [tvShowFixture])
-    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item =>
-      item.id === tvShowFixture.id ? Effect.fail(networkError) : Effect.succeed(item),
+    vi.mocked(getCachedEnrichedMediaItems).mockImplementation(items =>
+      Effect.succeed(
+        items.map(item =>
+          item.id === tvShowFixture.id ? Result.fail(networkError) : Result.succeed(item),
+        ),
+      ),
     )
 
     await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([movieFixture])
     // It's good enough to show in the meantime.
     expect(readDiscoverCache("movie", { allowExpired: true })).toEqual([movieFixture])
 
-    vi.mocked(getCachedEnrichedMediaItem).mockImplementation(item => Effect.succeed(item))
+    vi.mocked(getCachedEnrichedMediaItems).mockImplementation(items =>
+      Effect.succeed(items.map(item => Result.succeed(item))),
+    )
 
     await expect(Effect.runPromise(loadDiscoverItems("movie"))).resolves.toEqual([
       tvShowFixture,
@@ -71,7 +79,9 @@ describe("loadDiscoverItems", () => {
   it("fails rather than give an empty list when nothing could be looked up", async () => {
     writeDiscoverCache("movie", [movieFixture], { isComplete: false })
     mockCandidates([movieFixture])
-    vi.mocked(getCachedEnrichedMediaItem).mockReturnValue(Effect.fail(networkError))
+    vi.mocked(getCachedEnrichedMediaItems).mockImplementation(items =>
+      Effect.succeed(items.map(() => Result.fail(networkError))),
+    )
 
     await expect(Effect.runPromise(Effect.flip(loadDiscoverItems("movie")))).resolves.toEqual(
       networkError,

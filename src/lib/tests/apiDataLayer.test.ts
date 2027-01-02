@@ -1,22 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Effect } from "@/lib/effect"
 import { discoverTmdb } from "@/lib/discoverTmdb"
-import { fetchOmdbDataEffect } from "@/lib/fetchOmdbDataEffect"
-import { getCachedEnrichedMediaItem } from "@/lib/getCachedEnrichedMediaItem"
-import { getMediaItemCacheKey } from "@/lib/getMediaItemCacheKey"
+import { fetchImdbIdEffect } from "@/lib/fetchImdbIdEffect"
 import { isRetryableApiError } from "@/lib/isRetryableApiError"
-import { MEDIA_ITEM_CACHE_VERSION } from "@/lib/constants"
-import { writeCache } from "@/lib/writeCache"
-import type { MediaItem } from "@/types"
-
-const bareMovie: MediaItem = {
-  id: "movie-550",
-  tmdbId: 550,
-  title: "Fight Club",
-  year: 1999,
-  mediaType: "movie",
-  ratings: {},
-}
 
 describe("Effect data layer", () => {
   beforeEach(() => {
@@ -66,24 +52,14 @@ describe("Effect data layer", () => {
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ Ratings: [], imdbRating: "N/A", imdbVotes: "N/A" }),
+      json: () => Promise.resolve({ imdb_id: "tt0137523" }),
     } as Response)
 
-    await Effect.runPromise(fetchOmdbDataEffect("tt0903747", "omdb-key\n"))
+    await Effect.runPromise(fetchImdbIdEffect(550, "movie", "tmdb-key\n"))
 
-    expect(fetch).toHaveBeenCalledWith("https://www.omdbapi.com/?apikey=omdb-key&i=tt0903747")
-  })
-
-  it("looks up OMDB ratings by IMDb ID", async () => {
-    vi.mocked(fetch).mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: () => Promise.resolve({ Ratings: [], imdbRating: "N/A", imdbVotes: "N/A" }),
-    } as Response)
-
-    await Effect.runPromise(fetchOmdbDataEffect("tt0903747", "omdb-key"))
-
-    expect(fetch).toHaveBeenCalledWith("https://www.omdbapi.com/?apikey=omdb-key&i=tt0903747")
+    expect(fetch).toHaveBeenCalledWith(
+      "https://api.themoviedb.org/3/movie/550/external_ids?api_key=tmdb-key",
+    )
   })
 
   it("waits and tries again when it's asking too fast", async () => {
@@ -92,12 +68,12 @@ describe("Effect data layer", () => {
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
-        json: () => Promise.resolve({ Ratings: [], imdbRating: "8.8", imdbVotes: "10" }),
+        json: () => Promise.resolve({ imdb_id: "tt0137523" }),
       } as Response)
 
-    await expect(
-      Effect.runPromise(fetchOmdbDataEffect("tt0137523", "omdb-key")),
-    ).resolves.toMatchObject({ imdb: { score: 8.8 } })
+    await expect(Effect.runPromise(fetchImdbIdEffect(550, "movie", "tmdb-key"))).resolves.toBe(
+      "tt0137523",
+    )
   })
 
   it("classifies transient failures as retryable and config/schema failures as non-retryable", () => {
@@ -141,64 +117,5 @@ describe("Effect data layer", () => {
     await expect(
       Effect.runPromise(Effect.flip(discoverTmdb("movie", { apiKey: "tmdb-key" }))),
     ).resolves.toMatchObject({ _tag: "SchemaError" })
-  })
-
-  it("returns cached enriched media items and refreshes cache after enrichment", async () => {
-    vi.mocked(fetch).mockImplementation(async input => {
-      const url = String(input)
-      const body = url.includes("omdbapi.com")
-        ? {
-            Ratings: [{ Source: "Metacritic", Value: "66/100" }],
-            imdbRating: "8.8",
-            imdbVotes: "2,295,769",
-          }
-        : url.includes("/external_ids")
-          ? { imdb_id: "tt0137523" }
-          : { results: [{ key: "abc123", site: "YouTube", type: "Trailer", official: true }] }
-      return { ok: true, status: 200, json: async () => body } as Response
-    })
-
-    const enriched = await Effect.runPromise(
-      getCachedEnrichedMediaItem(bareMovie, { omdbApiKey: "omdb-key", tmdbApiKey: "tmdb-key" }),
-    )
-    const cached = await Effect.runPromise(
-      getCachedEnrichedMediaItem(bareMovie, { omdbApiKey: "omdb-key", tmdbApiKey: "tmdb-key" }),
-    )
-
-    expect(enriched).toMatchObject({
-      ratings: { metacritic: 66 },
-      normalizedScore: expect.any(Number),
-      trailerKey: "abc123",
-    })
-    expect(cached).toEqual(enriched)
-    expect(fetch).toHaveBeenCalledTimes(3)
-  })
-
-  it("rescores a cached title without looking it up again", async () => {
-    writeCache(
-      getMediaItemCacheKey(bareMovie),
-      { ...bareMovie, ratings: { rottenTomatoes: { critics: 100 } }, normalizedScore: 100 },
-      { version: MEDIA_ITEM_CACHE_VERSION, ttlMs: 60_000 },
-    )
-
-    const result = await Effect.runPromise(getCachedEnrichedMediaItem(bareMovie))
-
-    expect(result.normalizedScore).toBe(85)
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it("falls back on a title's old ratings when it can't be looked up again", async () => {
-    writeCache(
-      getMediaItemCacheKey(bareMovie),
-      { ...bareMovie, ratings: { rottenTomatoes: { critics: 100 } } },
-      { version: MEDIA_ITEM_CACHE_VERSION, ttlMs: 0 },
-    )
-    vi.mocked(fetch).mockResolvedValue({ ok: false, status: 401 } as Response)
-
-    const result = await Effect.runPromise(
-      getCachedEnrichedMediaItem(bareMovie, { omdbApiKey: "omdb-key", tmdbApiKey: "tmdb-key" }),
-    )
-
-    expect(result.ratings).toEqual({ rottenTomatoes: { critics: 100 } })
   })
 })

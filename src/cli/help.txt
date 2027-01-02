@@ -6,6 +6,7 @@ watchlist - read and change the family's watchlist of movies and TV shows
   watchlist remove <id>
   watchlist watched <id> [--person <name>]
   watchlist unwatched <id> [--person <name>]
+  watchlist rescore
 
 An <id> is a media type and a TMDB ID, such as movie-329865. Get it from `search` or `list`.
 
@@ -18,6 +19,9 @@ watched it.
 
 `watched` takes a title off the watchlist, for everyone. To keep it there for someone who hasn't
 seen it, `add` it again. `unwatched` doesn't put it back.
+
+`rescore` looks up the score of every saved title again, and lists the ones that changed. A title
+otherwise keeps the score it had when it was added.
 
 Output is JSON: { freshness, result }. `freshness` is "up-to-date" if this machine has everything
 the sync server has, or "unconfirmed" if it couldn't check, such as when it's offline. After a

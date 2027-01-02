@@ -29,6 +29,11 @@ describe("runWatchlistCli", () => {
         if (title?.mediaType !== mediaType) throw new Error("HTTP 404")
         return title
       },
+      getScores: async () =>
+        new Map([
+          [MOVIE, 91],
+          [SHOW, null],
+        ]),
     }
   })
 
@@ -96,6 +101,21 @@ describe("runWatchlistCli", () => {
       { id: SHOW, onWatchlist: false },
     ])
     expect(await run("search something --type tv")).toMatchObject([{ id: SHOW }])
+  })
+
+  it("updates saved scores, keeping the old one when there's no new one", async () => {
+    await run(`add ${MOVIE}`)
+    await run(`watched ${MOVIE}`)
+    await run(`add ${SHOW}`)
+    const before = { movie: store.get(MOVIE)!, show: store.get(SHOW)! }
+
+    expect(await run("rescore")).toEqual([
+      { id: MOVIE, title: movieFixture.title, from: before.movie.normalizedScore, to: 91 },
+    ])
+    expect(store.get(MOVIE)).toEqual({ ...before.movie, normalizedScore: 91 })
+    expect(store.get(SHOW)).toEqual(before.show)
+
+    expect(await run("rescore")).toEqual([])
   })
 
   it.each([

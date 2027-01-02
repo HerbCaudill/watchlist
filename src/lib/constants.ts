@@ -7,13 +7,13 @@ export const SHELL_COLORS: Record<MediaType, string> = {
 }
 
 /** The current version of cached enriched media items. */
-export const MEDIA_ITEM_CACHE_VERSION = 2
+export const MEDIA_ITEM_CACHE_VERSION = 3
 
-/** The enriched media item TTL in milliseconds. */
-export const MEDIA_ITEM_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1_000
+/** The enriched media item TTL in milliseconds. MDBList allows a week at most. */
+export const MEDIA_ITEM_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1_000
 
 /** The current version of cached Discover result lists. */
-export const DISCOVER_LIST_CACHE_VERSION = 5
+export const DISCOVER_LIST_CACHE_VERSION = 6
 
 /** The Discover list TTL in milliseconds. */
 export const DISCOVER_LIST_CACHE_TTL_MS = 24 * 60 * 60 * 1_000

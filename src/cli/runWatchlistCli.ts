@@ -12,7 +12,7 @@ export async function runWatchlistCli(
   /** The watchlist, and the services that look titles up. */
   context: WatchlistCliContext,
 ) {
-  const { collection, search, lookUp } = context
+  const { collection, search, lookUp, getScores } = context
   const actions = createWatchlistActions(collection)
   const { values, positionals } = parseArgs({ args, options: OPTIONS, allowPositionals: true })
   const [command, ...rest] = positionals
@@ -88,6 +88,20 @@ export async function runWatchlistCli(
       const [id = ""] = rest
       await actions.setWatched(await findTitle(id), command === "watched", person)
       return readBack(id)
+    }
+
+    case "rescore": {
+      const saved = await collection.list()
+      const scores = await getScores(saved.map(({ data }) => data))
+      const changes = saved.flatMap(({ id, data }) => {
+        const from = data.normalizedScore ?? null
+        const to = scores.get(id) ?? null
+        return to === null || to === from
+          ? []
+          : [{ data, change: { id, title: data.title, from, to } }]
+      })
+      for (const { data, change } of changes) await actions.setScore(data, change.to)
+      return changes.map(({ change }) => change)
     }
 
     default:

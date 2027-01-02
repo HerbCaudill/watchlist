@@ -70,20 +70,13 @@ const mockTmdbTvDiscoverResponse = {
 }
 
 /**
- * Mock OMDB response for enrichment.
+ * The ratings MDBList gives every title.
  */
-const mockOmdbResponse = {
-  Response: "True",
-  Title: "Fight Club",
-  Year: "1999",
-  Ratings: [
-    { Source: "Internet Movie Database", Value: "8.8/10" },
-    { Source: "Rotten Tomatoes", Value: "79%" },
-    { Source: "Metacritic", Value: "66/100" },
-  ],
-  imdbRating: "8.8",
-  imdbVotes: "2,000,000",
-}
+const mockRatings = [
+  { source: "imdb", value: 8.8, votes: 2000000 },
+  { source: "tomatoes", value: 79, votes: 180 },
+  { source: "metacritic", value: 66, votes: 36 },
+]
 
 /**
  * Mock TMDB movie detail response for direct URL access.
@@ -135,7 +128,7 @@ const mockTitleInfo = {
 
 /**
  * Set up API route mocks on the page. Intercepts all external API calls
- * to TMDB and OMDB so that tests are deterministic and don't require API keys.
+ * to TMDB and MDBList so that tests are deterministic and don't require API keys.
  */
 async function mockApis(page: Page) {
   // Mock TMDB movie search
@@ -191,9 +184,10 @@ async function mockApis(page: Page) {
     await route.fulfill({ json: { id: 550, imdb_id: "tt0137523" } })
   })
 
-  // Mock OMDB
-  await page.route("**/www.omdbapi.com/**", async route => {
-    await route.fulfill({ json: mockOmdbResponse })
+  // Mock MDBList
+  await page.route("**/api/mdblist/**", async route => {
+    const { ids } = route.request().postDataJSON() as { ids: number[] }
+    await route.fulfill({ json: ids.map(tmdb => ({ ids: { tmdb }, ratings: mockRatings })) })
   })
 }
 

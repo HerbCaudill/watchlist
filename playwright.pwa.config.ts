@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
-import { blockNetwork } from "./e2e/blockNetwork"
+import { blockNetwork, blockProxy } from "./e2e/blockNetwork"
 import { createHash } from "node:crypto"
 
 // Each checkout previews on its own port, so other apps and worktrees never answer in its place.
@@ -18,6 +18,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
+    env: blockProxy,
     reuseExistingServer: false,
     timeout: 300_000,
   },

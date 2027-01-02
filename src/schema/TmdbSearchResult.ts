@@ -70,7 +70,7 @@ const buildPosterUrl = (
 
 /**
  * Convert a decoded TMDB movie search response into an array of MediaItems.
- * Ratings are left empty; they come from OMDB enrichment.
+ * Ratings are left empty; they come from MDBList.
  */
 export const tmdbMovieResultsToMediaItems = (
   /** The decoded movie search response. */
@@ -90,7 +90,7 @@ export const tmdbMovieResultsToMediaItems = (
 
 /**
  * Convert a decoded TMDB TV search response into an array of MediaItems.
- * Ratings are left empty; they come from OMDB enrichment.
+ * Ratings are left empty; they come from MDBList.
  */
 export const tmdbTvResultsToMediaItems = (
   /** The decoded TV search response. */

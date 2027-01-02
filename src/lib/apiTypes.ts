@@ -63,5 +63,5 @@ export type DiscoverOptions = {
 /** Explicit API keys for compatibility and tests. */
 export type ApiKeys = {
   tmdbApiKey?: string
-  omdbApiKey?: string
+  mdblistApiKey?: string
 }

@@ -3,7 +3,7 @@ import type { MediaItem, MediaType } from "@/types"
 
 /**
  * Convert an hsync WatchlistItem record into a MediaItem for UI components.
- * Ratings and trailerKey are enriched on demand from TMDB/OMDB.
+ * Ratings and trailerKey are enriched on demand from TMDB and MDBList.
  */
 export function watchlistItemToMediaItem(
   /** The synced WatchlistItem record. */

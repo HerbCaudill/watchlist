@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
-import { blockNetwork } from "./e2e/blockNetwork"
+import { blockNetwork, blockProxy } from "./e2e/blockNetwork"
 
 export default defineConfig({
   testDir: "./e2e",
@@ -25,6 +25,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm dev:app",
     url: "http://localhost:5179",
+    env: blockProxy,
     reuseExistingServer: false,
   },
 })

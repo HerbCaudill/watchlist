@@ -1,6 +1,6 @@
 import type { WatchlistCollection } from "@/lib/createWatchlistActions"
 import type { WatchlistItem } from "@/schema/WatchlistItem"
-import type { MediaItem, MediaType } from "@/types"
+import type { MediaItem, MediaType, TitleRef } from "@/types"
 
 /** What the watchlist command works with. */
 export interface WatchlistCliContext {
@@ -15,4 +15,6 @@ export interface WatchlistCliContext {
   search: (query: string, mediaType: MediaType) => Promise<MediaItem[]>
   /** Look up one title, with its score. */
   lookUp: (mediaType: MediaType, tmdbId: number) => Promise<MediaItem>
+  /** Look up titles' current scores, by ID. Null for a title without any ratings. */
+  getScores: (titles: TitleRef[]) => Promise<ReadonlyMap<string, number | null>>
 }

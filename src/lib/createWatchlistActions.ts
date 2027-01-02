@@ -66,6 +66,14 @@ export function createWatchlistActions(
       else await collection.delete(id)
     },
 
+    /** Update the score saved for a title. */
+    setScore: async (
+      /** The title to update. */
+      item: TitleRef,
+      /** Its new score. */
+      normalizedScore: number,
+    ) => collection.patch(watchlistRecordId(item.mediaType, item.tmdbId), { normalizedScore }),
+
     /** Set whether a person has watched a title. Watching it takes it off the watchlist, for everyone. */
     setWatched: (
       /** The title to update. */

@@ -21,12 +21,22 @@ const localhostServer = process.env.PORTLESS_URL
     }
   : {}
 
+/** Pass batch requests on to MDBList, as vercel.json does in production. Tests set another address, so that none get through. */
+const proxy = {
+  "/api/mdblist": {
+    target: process.env.MDBLIST_URL ?? "https://api.mdblist.com",
+    changeOrigin: true,
+    rewrite: (url: string) => url.replace("/api/mdblist", ""),
+  },
+}
+
 export default defineConfig({
   ...(process.env.PORTLESS_URL
     ? { cacheDir: `node_modules/.cache/localhost-dev/${process.env.PORT}` }
     : {}),
   server: {
     port: 5179,
+    proxy,
     fs: {
       allow: [".."],
     },
@@ -35,6 +45,7 @@ export default defineConfig({
     },
     ...localhostServer,
   },
+  preview: { proxy },
   optimizeDeps: {
     exclude: [
       "@automerge/automerge",

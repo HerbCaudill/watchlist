@@ -5,10 +5,12 @@ import type { ApiError } from "@/lib/apiTypes"
 export function fetchJson(
   /** The fully constructed URL. */
   url: string,
+  /** What to send, if it isn't a plain GET request. */
+  init?: RequestInit,
 ) {
   return Effect.gen(function* () {
     const response = yield* Effect.tryPromise({
-      try: () => fetch(url),
+      try: () => (init ? fetch(url, init) : fetch(url)),
       catch: error =>
         ({
           _tag: "NetworkError",
