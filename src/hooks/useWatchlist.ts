@@ -94,7 +94,7 @@ export function useWatchlist() {
     [getItem],
   )
 
-  /** Set whether a person (defaults to the current device's person) has watched a title. */
+  /** Set whether a person (defaults to the current device's person) has watched a title, which takes it off the watchlist. */
   const setWatched = useCallback(
     async (
       /** The title to update. */
@@ -126,6 +126,8 @@ export function useWatchlist() {
       watchedIds,
       notInterestedIds,
       isLoading: records === null && status !== "error",
+      /** Whether changes can be saved yet. Any made before then are lost. */
+      canSave: actions !== undefined && records !== null,
       add,
       remove,
       isOnWatchlist,
@@ -140,6 +142,7 @@ export function useWatchlist() {
       notInterestedIds,
       records,
       status,
+      actions,
       add,
       remove,
       isOnWatchlist,

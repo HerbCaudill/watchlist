@@ -23,6 +23,8 @@ export function createWatchlistActions(
     person: string,
     /** Get the person's new state from their previous one. */
     update: (previous: PersonWatchState) => PersonWatchState,
+    /** What else changes about a title that's already saved. */
+    changes: Partial<WatchlistItem> = {},
   ) => {
     const id = watchlistRecordId(item.mediaType, item.tmdbId)
     const existing = await collection.get(id)
@@ -32,7 +34,7 @@ export function createWatchlistActions(
     }
 
     if (existing && (existing.onWatchlist !== false || hasHistory(byPerson))) {
-      await collection.patch(id, { byPerson })
+      await collection.patch(id, { ...changes, byPerson })
     } else if (existing) {
       await collection.delete(id)
     } else if (hasHistory(byPerson)) {
@@ -64,7 +66,7 @@ export function createWatchlistActions(
       else await collection.delete(id)
     },
 
-    /** Set whether a person has watched a title. */
+    /** Set whether a person has watched a title. Watching it takes it off the watchlist, for everyone. */
     setWatched: (
       /** The title to update. */
       item: MediaItem,
@@ -73,11 +75,16 @@ export function createWatchlistActions(
       /** Key of the person. */
       person: string,
     ) =>
-      updatePerson(item, person, ({ watchedAt, ...previous }) => ({
-        ...previous,
-        watched,
-        ...(watched ? { watchedAt: watchedAt ?? new Date().toISOString() } : {}),
-      })),
+      updatePerson(
+        item,
+        person,
+        ({ watchedAt, ...previous }) => ({
+          ...previous,
+          watched,
+          ...(watched ? { watchedAt: watchedAt ?? new Date().toISOString() } : {}),
+        }),
+        watched ? { onWatchlist: false } : {},
+      ),
 
     /** Set whether a person has rejected a title, so that it isn't suggested to them. */
     setNotInterested: (

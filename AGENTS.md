@@ -88,7 +88,7 @@ A title's score is the average of Rotten Tomatoes critics, Metacritic, and IMDb.
 
 ### Watched and rejected titles, and Discover
 
-The `watchlist.items` collection also keeps titles someone has watched or rejected that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has done either. Rejecting a title (`notInterested`) only hides it from that person's Discover. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` and `notInterestedIds` for what the current person has watched or rejected.
+The `watchlist.items` collection also keeps titles someone has watched or rejected that aren't on the watchlist, marked `onWatchlist: false`. Taking a title off the watchlist keeps its record if anyone has done either. Marking a title watched takes it off the watchlist for everyone, and adding it again puts it back with its watched state intact. Rejecting a title (`notInterested`) only hides it from that person's Discover. Use `useWatchlist`'s `items` for the watchlist and `watchedIds` and `notInterestedIds` for what the current person has watched or rejected.
 
 Discover takes TMDB's 200 most popular titles from the past 12 months, ranks them by score, and leaves out anything on the watchlist, or watched or rejected by the current person. Each new title costs one OMDB request, and OMDB's free plan allows 1,000 a day, so titles are cached for 30 days and the ranked list for one. When a title's lookup fails, usually because that limit ran out, its last known ratings are used. A title that has none is left out, and looked up again on the next load.
 
@@ -101,6 +101,8 @@ Both tabs show their titles in a `FilteredGrid`, which filters by genre and stre
 The family's services and country (Spain) are in `src/lib/constants.ts`. The streaming data is JustWatch's, by way of TMDB. TMDB asks apps to credit JustWatch, but Herb chose to leave the credit out because this app is only for personal use.
 
 ### The detail page
+
+Adding a title to the watchlist, marking it watched, or rejecting it closes the page. Undoing any of those leaves it open. The buttons are disabled until `useWatchlist`'s `canSave`, because a change made before then would be lost.
 
 `useTitleDetails` looks up what only the detail page shows: length or number of seasons, directors or creators, and the main cast. It's separate from `useTitleInfo` because credits are large and the grids look up 200 titles at once. A show's cast comes from TMDB's `aggregate_credits`, since plain `credits` only cover the latest season, and only seasons that have started are counted.
 

@@ -27,6 +27,7 @@ export function MediaDetail({
   isOnWatchlist = false,
   currentPersonKey,
   byPerson,
+  canSave = true,
   onToggleWatched,
   onToggleNotInterested,
   onAction,
@@ -67,9 +68,10 @@ export function MediaDetail({
         {onAction && (
           <button
             aria-label={isOnWatchlist ? "Remove from watchlist" : "Add to watchlist"}
+            disabled={!canSave}
             onClick={() => onAction(item)}
             className={cx(
-              "flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors",
+              "flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors disabled:opacity-50",
               isOnWatchlist ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700",
             )}
           >
@@ -125,9 +127,10 @@ export function MediaDetail({
                 <button
                   type="button"
                   aria-pressed={Boolean(myState?.watched)}
+                  disabled={!canSave}
                   onClick={() => onToggleWatched(!myState?.watched)}
                   className={cx(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50",
                     myState?.watched
                       ? "border-green-600 bg-green-50 text-green-800"
                       : "border-border text-muted-foreground hover:bg-muted",
@@ -142,9 +145,10 @@ export function MediaDetail({
                 <button
                   type="button"
                   aria-pressed={Boolean(myState?.notInterested)}
+                  disabled={!canSave}
                   onClick={() => onToggleNotInterested(!myState?.notInterested)}
                   className={cx(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50",
                     myState?.notInterested
                       ? "border-neutral-800 bg-neutral-800 text-white"
                       : "border-border text-muted-foreground hover:bg-muted",
@@ -232,6 +236,8 @@ type Props = {
   currentPersonKey?: string
   /** Each person's watched state for this title. */
   byPerson?: Record<string, PersonWatchState>
+  /** Whether changes can be saved yet. The buttons that make them are disabled until then. */
+  canSave?: boolean
   /** Callback when the current person toggles watched state. */
   onToggleWatched?: (watched: boolean) => void
   /** Callback when the current person rejects the title or changes their mind. Button is hidden when not provided. */

@@ -60,12 +60,6 @@ export function DetailPage() {
     }
   }, [tmdbId, mediaType, stateItem])
 
-  /** Toggle the item on/off the watchlist. */
-  const handleToggleWatchlist = (item: MediaItem) => {
-    if (watchlist.isOnWatchlist(item)) void watchlist.remove(item)
-    else void watchlist.add(item)
-  }
-
   /** Go back to the page this was opened from, or to the watchlist if it was opened directly. */
   const handleClose = () => {
     // React Router gives the first page of a visit the key "default".
@@ -75,6 +69,30 @@ export function DetailPage() {
     }
     const urlMediaType = mediaType === "movie" ? "movies" : "tv"
     navigate(`/${urlMediaType}/watchlist`, { replace: true })
+  }
+
+  // Deciding what to do with a title closes the page. Undoing that leaves it open, to decide again.
+
+  /** Toggle the item on/off the watchlist. */
+  const handleToggleWatchlist = (item: MediaItem) => {
+    if (watchlist.isOnWatchlist(item)) {
+      void watchlist.remove(item)
+    } else {
+      void watchlist.add(item)
+      handleClose()
+    }
+  }
+
+  /** Set whether the current person has watched the item. */
+  const handleToggleWatched = (item: MediaItem, watched: boolean) => {
+    void watchlist.setWatched(item, watched)
+    if (watched) handleClose()
+  }
+
+  /** Set whether the current person has rejected the item. */
+  const handleToggleNotInterested = (item: MediaItem, notInterested: boolean) => {
+    void watchlist.setNotInterested(item, notInterested)
+    if (notInterested) handleClose()
   }
 
   if (!item) {
@@ -92,8 +110,9 @@ export function DetailPage() {
       isOnWatchlist={watchlist.isOnWatchlist(item)}
       currentPersonKey={watchlist.currentPersonKey}
       byPerson={watchlist.getItem(item)?.byPerson}
-      onToggleWatched={watched => void watchlist.setWatched(item, watched)}
-      onToggleNotInterested={notInterested => void watchlist.setNotInterested(item, notInterested)}
+      canSave={watchlist.canSave}
+      onToggleWatched={watched => handleToggleWatched(item, watched)}
+      onToggleNotInterested={notInterested => handleToggleNotInterested(item, notInterested)}
       onAction={handleToggleWatchlist}
       onClose={handleClose}
     />

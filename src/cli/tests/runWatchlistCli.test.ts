@@ -54,6 +54,7 @@ describe("runWatchlistCli", () => {
     await run(`add ${MOVIE}`)
     await run(`add ${SHOW}`)
     await run(`watched ${MOVIE} --person Lynne`)
+    await run(`add ${MOVIE}`)
 
     expect(await run("list --unwatched --person lynne")).toMatchObject([{ id: SHOW }])
     expect(await run("list --unwatched")).toHaveLength(2)
@@ -71,10 +72,9 @@ describe("runWatchlistCli", () => {
     })
   })
 
-  it("remembers who watched a title after it's removed", async () => {
+  it("takes a watched title off the watchlist but remembers it", async () => {
     await run(`add ${MOVIE}`)
     await run(`watched ${MOVIE}`)
-    await run(`remove ${MOVIE}`)
 
     expect(await run("list")).toEqual([])
     expect(await run("list --all")).toMatchObject([{ id: MOVIE, onWatchlist: false }])

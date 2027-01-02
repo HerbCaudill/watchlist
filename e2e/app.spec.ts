@@ -399,7 +399,6 @@ test.describe("rejecting titles", () => {
 
     await fightClub.click()
     await page.getByRole("button", { name: "Not interested" }).click()
-    await page.getByLabel("Back").click()
     await expect(matrix).toBeVisible()
     await expect(fightClub).not.toBeVisible()
 
@@ -562,8 +561,7 @@ test.describe("add to watchlist", () => {
     // Click "Add to watchlist" on the detail page
     await page.getByLabel("Add to watchlist").click()
 
-    // Navigate back from the detail page, then switch to the Watchlist tab
-    await page.getByLabel("Back").click()
+    // That closes the detail page, so switch to the Watchlist tab
     await page.getByRole("tab", { name: "Watchlist" }).click()
     await expect(page.getByText("Fight Club").first()).toBeVisible()
     await expect(page.getByText("Your watchlist is empty")).not.toBeVisible()
@@ -590,7 +588,6 @@ test.describe("add to watchlist", () => {
 
     await fightClub.click()
     await page.getByRole("button", { name: "Mark watched" }).click()
-    await page.getByLabel("Back").click()
     await expect(matrix).toBeVisible()
     await expect(fightClub).not.toBeVisible()
 
@@ -608,18 +605,14 @@ test.describe("add to watchlist", () => {
     await page.goto("/movies/550")
     await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
 
-    // Add to watchlist, and mark watched
+    // Add to watchlist, which closes the page, then open it from there and mark it watched
     await page.getByLabel("Add to watchlist").click()
-    const watchButton = page.getByRole("button", { name: "Mark watched" })
-    await expect(watchButton).toBeVisible()
-    await watchButton.click()
-    await expect(page.getByRole("button", { name: "Watched" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    )
+    await page.getByRole("article").filter({ hasText: "Fight Club" }).click()
+    await page.getByRole("button", { name: "Mark watched" }).click()
+    await expect(page.getByText("Your watchlist is empty")).toBeVisible()
 
-    // Reload and verify IndexedDB persistence via hsync
-    await page.reload()
+    // Load it afresh and verify IndexedDB persistence via hsync
+    await page.goto("/movies/550")
     await expect(page.getByRole("heading", { name: "Fight Club" })).toBeVisible({ timeout: 30000 })
     await expect(page.getByRole("button", { name: "Watched" })).toHaveAttribute(
       "aria-pressed",

@@ -16,6 +16,9 @@ machine is enrolled as.
 someone has watched, or has rejected in the app (notInterested). Removing a title keeps who has
 watched it.
 
+`watched` takes a title off the watchlist, for everyone. To keep it there for someone who hasn't
+seen it, `add` it again. `unwatched` doesn't put it back.
+
 Output is JSON: { freshness, result }. `freshness` is "up-to-date" if this machine has everything
 the sync server has, or "unconfirmed" if it couldn't check, such as when it's offline. After a
 change, `result` is what's now saved for the title, or null if nothing is. Errors go to stderr with

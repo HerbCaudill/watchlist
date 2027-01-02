@@ -55,9 +55,10 @@ test.describe("Watchlist live multi-person family sync", () => {
         timeout: 30_000,
       })
 
-      // Herb adds Fight Club and marks it watched
-      await herbPage.getByLabel("Add to watchlist").click()
+      // Herb marks Fight Club watched, then puts it on the watchlist for Lynne
       await herbPage.getByRole("button", { name: "Mark watched" }).click()
+      await herbPage.goto("/movies/550")
+      await herbPage.getByLabel("Add to watchlist").click()
 
       // Herb invites Lynne into the family group
       await herbPage.getByLabel("Sync and devices").click()
@@ -82,15 +83,17 @@ test.describe("Watchlist live multi-person family sync", () => {
         timeout: 30_000,
       })
 
-      // Lynne marks it watched
+      // Lynne marks it watched, which takes it off the watchlist
       await lynnePage.getByRole("button", { name: "Mark watched" }).click()
+      await expect(lynnePage.getByText("Your watchlist is empty")).toBeVisible()
+      await lynnePage.goto("/movies/550")
       await expect(lynnePage.getByRole("button", { name: "Watched" })).toHaveAttribute(
         "aria-pressed",
         "true",
       )
 
       // Herb still sees his own Watched state intact
-      await herbPage.keyboard.press("Escape")
+      await herbPage.goto("/movies/550")
       await expect(herbPage.getByRole("button", { name: "Watched" })).toHaveAttribute(
         "aria-pressed",
         "true",
@@ -114,11 +117,7 @@ test.describe("Watchlist live multi-person family sync", () => {
       const laptop = await laptopContext.newPage()
       await mockFightClub(laptop)
       await laptop.goto("/movies/550")
-      // A click before hsync is ready does nothing, so try until the title is saved.
-      await expect(async () => {
-        await laptop.getByLabel("Add to watchlist").click({ timeout: 1000 })
-        await expect(laptop.getByLabel("Remove from watchlist")).toBeVisible({ timeout: 1000 })
-      }).toPass({ timeout: 30_000 })
+      await laptop.getByLabel("Add to watchlist").click()
       await laptop.getByLabel("Sync and devices").click()
       await laptop.getByRole("button", { name: "Create device link" }).click()
       const code = await laptop.getByRole("img", { name: /QR code/ }).screenshot()

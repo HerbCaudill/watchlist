@@ -139,6 +139,21 @@ describe("useWatchlist", () => {
     expect(store.size).toBe(0)
   })
 
+  it("takes a title off the watchlist when anyone marks it watched", async () => {
+    const { result } = renderHook(() => useWatchlist())
+
+    await act(async () => {
+      await result.current.add(movieFixture)
+      await result.current.add(tvShowFixture)
+      await result.current.setWatched(movieFixture, true, "lynne")
+    })
+
+    await waitFor(() =>
+      expect(result.current.items.map(item => item.title)).toEqual([tvShowFixture.title]),
+    )
+    expect(result.current.getItem(movieFixture)?.byPerson?.lynne?.watched).toBe(true)
+  })
+
   it("counts only the current person's watched titles as watched", async () => {
     const { result } = renderHook(() => useWatchlist())
 
@@ -196,13 +211,12 @@ describe("useWatchlist", () => {
     )
   })
 
-  it("keeps watched state when a title leaves the watchlist and comes back", async () => {
+  it("keeps watched state when a watched title is put back on the watchlist", async () => {
     const { result } = renderHook(() => useWatchlist())
 
     await act(async () => {
       await result.current.add(movieFixture)
       await result.current.setWatched(movieFixture, true)
-      await result.current.remove(movieFixture)
     })
 
     await waitFor(() => expect(result.current.items).toEqual([]))
