@@ -15,7 +15,7 @@ export async function main(
   args: string[],
 ) {
   if (args.length === 0 || args[0] === "help" || args.includes("--help")) {
-    process.stdout.write(help)
+    await print(help)
     return 0
   }
 
@@ -37,12 +37,22 @@ export async function main(
       search: (query, mediaType) => run(searchTmdbEffect(query, mediaType)),
       lookUp,
     })
-    process.stdout.write(`${JSON.stringify({ freshness, result }, null, 2)}\n`)
+    await print(`${JSON.stringify({ freshness, result }, null, 2)}\n`)
     return 0
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
     return 1
   }
+}
+
+/** Print some text, and wait until all of it has been read. The process exits right after, which would cut off the rest. */
+function print(
+  /** The text to print. */
+  text: string,
+) {
+  return new Promise<void>((resolve, reject) => {
+    process.stdout.write(text, error => (error ? reject(error) : resolve()))
+  })
 }
 
 /** Look up a title on TMDB, with its score if that's available. */
