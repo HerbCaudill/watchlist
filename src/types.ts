@@ -96,6 +96,14 @@ export interface TitleDetails {
   cast: CastMember[]
 }
 
+/** How one season of a show is rated. */
+export interface SeasonRating {
+  /** The season's number. */
+  season: number
+  /** The average IMDb score of its episodes, out of 10. */
+  score: number
+}
+
 /** Each title's info, by media item ID. Titles not looked up yet are missing. */
 export type InfoByTitle = ReadonlyMap<string, TitleInfo>
 

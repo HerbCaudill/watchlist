@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router"
 import { useOutletContext } from "react-router"
 import { MediaDetail } from "@/components/MediaDetail"
+import { useSeasonRatings } from "@/hooks/useSeasonRatings"
 import { useTitleDetails } from "@/hooks/useTitleDetails"
 import { useTitleInfo } from "@/hooks/useTitleInfo"
 import { enrichMediaItem } from "@/lib/enrichMediaItem"
@@ -28,6 +29,7 @@ export function DetailPage() {
   const [item, setItem] = useState<MediaItem | null>(stateItem)
   const { info } = useTitleInfo(item ? [item] : [])
   const details = useTitleDetails({ mediaType, tmdbId })
+  const seasonRatings = useSeasonRatings({ mediaType, tmdbId }, details?.seasons)
 
   /** Load the title if it didn't come via router state, then look up its individual scores and trailer. */
   useEffect(() => {
@@ -107,6 +109,7 @@ export function DetailPage() {
       genres={info.get(item.id)?.genres}
       services={info.get(item.id)?.services}
       details={details}
+      seasonRatings={seasonRatings}
       isOnWatchlist={watchlist.isOnWatchlist(item)}
       currentPersonKey={watchlist.currentPersonKey}
       byPerson={watchlist.getItem(item)?.byPerson}

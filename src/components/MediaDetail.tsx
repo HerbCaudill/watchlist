@@ -11,12 +11,13 @@ import { CastList } from "@/components/CastList"
 import { PosterImage } from "@/components/PosterImage"
 import { RatingsBar } from "@/components/RatingsBar"
 import { ScoreBadge } from "@/components/ScoreBadge"
+import { SeasonRatings } from "@/components/SeasonRatings"
 import { StreamingInfo } from "@/components/StreamingInfo"
 import { buildGoogleSearchUrl } from "@/lib/buildGoogleSearchUrl"
 import { formatList } from "@/lib/formatList"
 import { cx } from "@/lib/utils"
 import type { PersonWatchState } from "@/schema/WatchlistItem"
-import type { Genre, MediaItem, StreamingService, TitleDetails } from "@/types"
+import type { Genre, MediaItem, SeasonRating, StreamingService, TitleDetails } from "@/types"
 
 /** Full detail view for a movie or TV show, with poster, plot, cast, ratings, per-person watch state, trailer, and actions. */
 export function MediaDetail({
@@ -24,6 +25,7 @@ export function MediaDetail({
   genres = [],
   services,
   details,
+  seasonRatings = [],
   isOnWatchlist = false,
   currentPersonKey,
   byPerson,
@@ -116,6 +118,7 @@ export function MediaDetail({
             {item.normalizedScore != null && <ScoreBadge score={item.normalizedScore} size="lg" />}
             <RatingsBar ratings={item.ratings} />
           </div>
+          {seasonRatings.length > 0 && <SeasonRatings ratings={seasonRatings} />}
 
           {/* Where to watch */}
           {services && <StreamingInfo services={services} />}
@@ -230,6 +233,8 @@ type Props = {
   services?: StreamingService[]
   /** The item's length, who made it, and who's in it. Left out while they aren't known. */
   details?: TitleDetails
+  /** How each season of a show is rated. Left out while it isn't known. */
+  seasonRatings?: SeasonRating[]
   /** Whether this item is already on the user's watchlist. Controls action button text. */
   isOnWatchlist?: boolean
   /** Normalized key of the current person (e.g. "herb", "lynne"). */

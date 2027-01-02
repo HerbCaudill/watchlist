@@ -41,3 +41,9 @@ export const TITLE_DETAILS_CACHE_VERSION = 1
 
 /** The title details TTL in milliseconds. A show can start a new season, so it isn't long. */
 export const TITLE_DETAILS_CACHE_TTL_MS = 24 * 60 * 60 * 1_000
+
+/** The current version of cached season ratings. */
+export const SEASON_RATINGS_CACHE_VERSION = 1
+
+/** The season ratings TTL in milliseconds. Each season costs an OMDB request, so it's long. */
+export const SEASON_RATINGS_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1_000

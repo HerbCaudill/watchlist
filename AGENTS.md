@@ -108,6 +108,8 @@ Adding a title to the watchlist, marking it watched, or rejecting it closes the 
 
 The page shows each source's score beside the average. The watchlist only saves the average, so `DetailPage` looks up the individual scores and trailer of every title it opens, through the 30-day media item cache. If that fails, it shows the saved average alone.
 
+Shows with more than one season also list each season's IMDb rating, which `useSeasonRatings` averages from its episodes' ratings. OMDB has no Rotten Tomatoes or Metacritic scores for single seasons. Each season costs one OMDB request, so they're only looked up when a show is opened, and cached for 30 days or until another season starts.
+
 ### Invitations
 
 `SyncDialog` shows an invitation link as a QR code and can scan one with the camera (the `qr` package does both). An iPhone's home screen app and Safari keep separate data, so each is its own device. Scanning with the Camera app enrolls Safari; the installed app has to use its own scanner. hsync keeps links under 450 characters so the code stays easy to scan.

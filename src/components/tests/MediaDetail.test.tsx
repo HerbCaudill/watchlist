@@ -44,6 +44,19 @@ describe("MediaDetail", () => {
     expect(screen.queryByText(movieFixture.overview!)).not.toBeInTheDocument()
   })
 
+  it("shows each season's IMDb rating", () => {
+    const seasonRatings = [
+      { season: 1, score: 8.9 },
+      { season: 2, score: 8 },
+    ]
+    render(<MediaDetail item={tvShowFixture} seasonRatings={seasonRatings} />)
+    const seasons = within(screen.getByRole("list", { name: "IMDb by season" }))
+    expect(seasons.getAllByRole("listitem").map(item => item.textContent)).toEqual([
+      "S18.9",
+      "S28.0",
+    ])
+  })
+
   it("lets the current person reject a title, or change their mind", async () => {
     const user = userEvent.setup()
     const onToggleNotInterested = vi.fn()

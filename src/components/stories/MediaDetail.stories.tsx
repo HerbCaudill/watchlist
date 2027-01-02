@@ -56,6 +56,17 @@ export const TvShow: Story = {
   },
 }
 
+/** Detail view of a show with several seasons, each with its own rating. */
+export const WithSeasonRatings: Story = {
+  args: {
+    item: tvShowFixture,
+    details: { seasons: 5, makers: ["Vince Gilligan"], cast: [] },
+    seasonRatings: [8.7, 8.8, 8.8, 9, 9.4].map((score, i) => ({ season: i + 1, score })),
+    onAction: () => {},
+    onClose: () => {},
+  },
+}
+
 /** Detail view with an embedded YouTube trailer. */
 export const WithTrailer: Story = {
   args: {
